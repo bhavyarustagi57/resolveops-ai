@@ -1,0 +1,23 @@
+{
+  "verifiedAt": "2026-12-10T13:47:58.764936+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "sdk": "google-genai==3.9.0",
+  "nativeToolCall": true,
+  "toolName": "lookup_approved_code",
+  "toolArgumentsValidated": true,
+  "toolResultReturned": true,
+  "structuredCompletionValidated": true,
+  "firstCallLatencyMs": 3577,
+  "finalCallLatencyMs": 1274,
+  "firstCallUsage": {
+    "promptTokens": 69,
+    "outputTokens": 20,
+    "totalTokens": 89
+  },
+  "finalCallUsage": {
+    "promptTokens": 116,
+    "outputTokens": 22,
+    "totalTokens": 138
+  }
+}

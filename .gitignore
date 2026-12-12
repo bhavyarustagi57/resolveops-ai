@@ -1,0 +1,32 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite*
+*.db
+Assignment-Nebula9*.pdf
+INTERNSHIP-CUM-PLACEMENT OPPORTUNITY at Nebula9.ai*.pdf
+Full Stack GenAI - Opportunity Description*.pdf
+/private-references/
+/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.runtime/
+.DS_Store
+Thumbs.db

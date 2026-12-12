@@ -1,0 +1,278 @@
+{
+  "verifiedAt": "2026-12-11T06:12:43.235566+00:00",
+  "liveProviderExecution": true,
+  "realMcpStdioTransport": true,
+  "provider": "gemini",
+  "googleGenaiVersion": "3.9.0",
+  "langgraphVersion": "1.3.0",
+  "mcpVersion": "2.2.0",
+  "cases": [
+    {
+      "caseLabel": "RO-01",
+      "runId": "0aa3599c-6235-4945-9f87-be8a5aa3af69",
+      "status": "SUCCEEDED",
+      "terminalReason": "COMPLETED",
+      "model": "gemini-3.5-flash-lite",
+      "modelCalls": 4,
+      "toolCalls": 8,
+      "reportedTokens": 18376,
+      "modelLatencyMs": 7993,
+      "toolLatencyMs": 532,
+      "toolSequence": [
+        "get_invoice_context",
+        "get_purchase_order",
+        "get_goods_receipts",
+        "get_supplier",
+        "reconcile_invoice",
+        "check_duplicate_payment",
+        "compare_supplier_bank",
+        "search_procurement_policies"
+      ],
+      "toolStatuses": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "NO_MATCH",
+        "INSUFFICIENT_EVIDENCE",
+        "SUCCESS"
+      ],
+      "findings": [
+        {
+          "category": "QUANTITY_DISCREPANCY",
+          "severity": "HIGH",
+          "summary": "Invoiced quantity exceeds goods receipt received quantity by 10.000 units, creating a potential exposure of INR 500,000.00.",
+          "amount": "500000.00",
+          "evidenceRefs": [
+            {
+              "record_type": "invoice_item",
+              "record_id": "b9d13900-13fb-43f8-9722-7e27f6e7e3e8",
+              "field_path": "quantities_and_price",
+              "case_evidence_version": 1,
+              "policy_version": null
+            },
+            {
+              "record_type": "receipt_item",
+              "record_id": "5100bb8a-a30e-4037-85a1-91eec8c1f8c1",
+              "field_path": "received_quantity",
+              "case_evidence_version": 1,
+              "policy_version": null
+            }
+          ]
+        }
+      ],
+      "proposal": {
+        "actionType": "HOLD_INVOICE",
+        "state": "PENDING_APPROVAL",
+        "boundEvidenceVersion": 1
+      },
+      "validationFailureCount": 1,
+      "eventCount": 28
+    },
+    {
+      "caseLabel": "RO-02",
+      "runId": "26492d51-7b97-4f25-b49e-d872b93e3376",
+      "status": "SUCCEEDED",
+      "terminalReason": "COMPLETED",
+      "model": "gemini-3.5-flash-lite",
+      "modelCalls": 3,
+      "toolCalls": 8,
+      "reportedTokens": 14065,
+      "modelLatencyMs": 5930,
+      "toolLatencyMs": 471,
+      "toolSequence": [
+        "get_invoice_context",
+        "get_purchase_order",
+        "get_goods_receipts",
+        "get_supplier",
+        "reconcile_invoice",
+        "check_duplicate_payment",
+        "compare_supplier_bank",
+        "search_procurement_policies"
+      ],
+      "toolStatuses": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "INSUFFICIENT_EVIDENCE",
+        "SUCCESS"
+      ],
+      "findings": [
+        {
+          "category": "DUPLICATE_PAYMENT",
+          "severity": "HIGH",
+          "summary": "Strong duplicate payment candidate detected matching invoice amount, currency, purchase order, and supplier.",
+          "amount": "120000.00",
+          "evidenceRefs": [
+            {
+              "record_type": "invoice",
+              "record_id": "16e66457-d12b-4935-ac30-06eaed8eafc0",
+              "field_path": "record",
+              "case_evidence_version": 1,
+              "policy_version": null
+            },
+            {
+              "record_type": "payment",
+              "record_id": "2310f4e6-fe7a-4a44-910e-9dc473134d17",
+              "field_path": "record",
+              "case_evidence_version": 1,
+              "policy_version": null
+            }
+          ]
+        }
+      ],
+      "proposal": {
+        "actionType": "FLAG_DUPLICATE",
+        "state": "PENDING_APPROVAL",
+        "boundEvidenceVersion": 1
+      },
+      "validationFailureCount": 1,
+      "eventCount": 26
+    },
+    {
+      "caseLabel": "RO-04",
+      "runId": "29cd3e13-c2a1-446c-9b47-92aab129e979",
+      "status": "SUCCEEDED",
+      "terminalReason": "COMPLETED",
+      "model": "gemini-3.5-flash-lite",
+      "modelCalls": 4,
+      "toolCalls": 8,
+      "reportedTokens": 14010,
+      "modelLatencyMs": 6636,
+      "toolLatencyMs": 356,
+      "toolSequence": [
+        "get_invoice_context",
+        "get_purchase_order",
+        "get_goods_receipts",
+        "get_supplier",
+        "reconcile_invoice",
+        "search_procurement_policies",
+        "check_duplicate_payment",
+        "compare_supplier_bank"
+      ],
+      "toolStatuses": [
+        "SUCCESS",
+        "SUCCESS",
+        "INSUFFICIENT_EVIDENCE",
+        "SUCCESS",
+        "INSUFFICIENT_EVIDENCE",
+        "SUCCESS",
+        "NO_MATCH",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "findings": [
+        {
+          "category": "MISSING_GOODS_RECEIPT",
+          "severity": "HIGH",
+          "summary": "No goods receipts found for the purchase order items, leaving received quantity unknown.",
+          "amount": null,
+          "evidenceRefs": [
+            {
+              "record_type": "policy",
+              "record_id": "eb3d3350-e1f2-4390-b526-fcd6473f74a4",
+              "field_path": "body",
+              "case_evidence_version": 1,
+              "policy_version": 1
+            },
+            {
+              "record_type": "invoice_item",
+              "record_id": "7a249c93-013e-4f7a-a088-a6b9f88f021d",
+              "field_path": "quantities_and_price",
+              "case_evidence_version": 1,
+              "policy_version": null
+            },
+            {
+              "record_type": "purchase_order_item",
+              "record_id": "9f931a51-fb62-4551-901f-aef556004381",
+              "field_path": "quantity_and_price",
+              "case_evidence_version": 1,
+              "policy_version": null
+            }
+          ]
+        }
+      ],
+      "proposal": null,
+      "validationFailureCount": 1,
+      "eventCount": 28
+    },
+    {
+      "caseLabel": "RO-08",
+      "runId": "c7b63210-8dcd-4038-85fb-1e2f4c3c790c",
+      "status": "SUCCEEDED",
+      "terminalReason": "COMPLETED",
+      "model": "gemini-3.5-flash-lite",
+      "modelCalls": 4,
+      "toolCalls": 9,
+      "reportedTokens": 17700,
+      "modelLatencyMs": 10984,
+      "toolLatencyMs": 358,
+      "toolSequence": [
+        "get_invoice_context",
+        "get_purchase_order",
+        "get_goods_receipts",
+        "get_supplier",
+        "get_payment_history",
+        "reconcile_invoice",
+        "check_duplicate_payment",
+        "compare_supplier_bank",
+        "search_procurement_policies"
+      ],
+      "toolStatuses": [
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "SUCCESS",
+        "NO_MATCH",
+        "SUCCESS",
+        "NO_MATCH",
+        "INSUFFICIENT_EVIDENCE",
+        "SUCCESS"
+      ],
+      "findings": [
+        {
+          "category": "RECONCILIATION",
+          "severity": "LOW",
+          "summary": "Invoice quantities, units, and amounts fully reconcile with PO and GRN without discrepancies.",
+          "amount": "0.00",
+          "evidenceRefs": [
+            {
+              "record_type": "invoice",
+              "record_id": "29c932b6-3e39-426b-9159-7fc1330d570e",
+              "field_path": "total_amount",
+              "case_evidence_version": 1,
+              "policy_version": null
+            },
+            {
+              "record_type": "invoice_item",
+              "record_id": "69f0ce61-181a-49a8-b678-bfbb710d4320",
+              "field_path": "quantities_and_price",
+              "case_evidence_version": 1,
+              "policy_version": null
+            },
+            {
+              "record_type": "purchase_order_item",
+              "record_id": "535f3e07-c938-45f6-8a4c-d987d7f36f07",
+              "field_path": "quantity_and_price",
+              "case_evidence_version": 1,
+              "policy_version": null
+            },
+            {
+              "record_type": "receipt_item",
+              "record_id": "39b787b3-c4e4-4945-9fb3-fccedef3d52b",
+              "field_path": "received_quantity",
+              "case_evidence_version": 1,
+              "policy_version": null
+            }
+          ]
+        }
+      ],
+      "proposal": null,
+      "validationFailureCount": 1,
+      "eventCount": 30
+    }
+  ]
+}

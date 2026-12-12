@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "project": "ResolveOps AI",
+  "capturedAt": "2026-12-11T21:29:00+05:30",
+  "dataClassification": "synthetic procurement data; sanitized operational evidence",
+  "provider": "Gemini",
+  "model": "gemini-3.5-flash-lite",
+  "workflows": [
+    {
+      "case": "RO-01",
+      "runId": "e4d704a0-95c1-426c-a3d8-f338ef9b5b01",
+      "status": "COMPLETED",
+      "modelCalls": 4,
+      "toolCalls": 9,
+      "reportedTokens": 18226,
+      "modelLatencyMs": 9300,
+      "toolLatencyMs": 612,
+      "proposal": "HOLD_INVOICE",
+      "proposalState": "EXECUTED",
+      "before": {"caseStatus": "OPEN", "invoiceStatus": "PENDING_REVIEW"},
+      "after": {"caseStatus": "ACTION_EXECUTED", "invoiceStatus": "ON_HOLD"}
+    },
+    {
+      "case": "RO-04",
+      "runId": "5833d653-10f0-45f5-8170-1b165d920120",
+      "status": "COMPLETED",
+      "modelCalls": 4,
+      "toolCalls": 9,
+      "reportedTokens": 14533,
+      "modelLatencyMs": 15992,
+      "toolLatencyMs": 576,
+      "outcome": "INSUFFICIENT_EVIDENCE",
+      "exposure": null,
+      "proposal": null
+    },
+    {
+      "case": "RO-05",
+      "runId": "049b5fda-0e85-4e3f-884f-8c7ea8096bab",
+      "status": "CANCELLED",
+      "modelCalls": 0,
+      "toolCalls": 0,
+      "eventSequence": [
+        "run.queued",
+        "run.initialized",
+        "model.call.started",
+        "run.cancellation_requested",
+        "run.cancelled"
+      ],
+      "proposal": null,
+      "businessMutation": false
+    }
+  ],
+  "tokenObservation": {
+    "prompt4FourRunTotal": 64151,
+    "newRepresentativeTwoRunTotal": 32759,
+    "comparison": "RO-01 used 150 fewer reported tokens than its Prompt 4 run; RO-04 used 523 more. This is not a measured general improvement, so no evidence-removing optimization was applied."
+  },
+  "notes": [
+    "Events and database state were checked through the real localhost browser/API integration.",
+    "No credential, connection string, private reasoning, or raw provider payload is stored."
+  ]
+}

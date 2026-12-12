@@ -1,0 +1,79 @@
+{
+  "artifactType": "deterministic_tool_execution_evidence",
+  "isAgentTrace": false,
+  "generatedAt": "2026-12-10T17:01:26.798642+00:00",
+  "database": "postgresql",
+  "readOnlyRole": true,
+  "toolNames": [
+    "get_invoice_context",
+    "get_purchase_order",
+    "get_goods_receipts",
+    "get_supplier",
+    "get_payment_history",
+    "search_historical_invoices",
+    "get_evidence_record",
+    "reconcile_invoice",
+    "check_duplicate_payment",
+    "compare_supplier_bank",
+    "search_procurement_policies"
+  ],
+  "outcomes": {
+    "RO-01": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": {
+        "potentialExposure": "500000.00",
+        "currency": "INR"
+      },
+      "evidenceReferenceCount": 4
+    },
+    "RO-02": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": "STRONG_DUPLICATE_PAID",
+      "evidenceReferenceCount": 2
+    },
+    "RO-03": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": {
+        "potentialExposure": "1000.00",
+        "currency": "INR"
+      },
+      "evidenceReferenceCount": 4
+    },
+    "RO-04": {
+      "toolStatus": "INSUFFICIENT_EVIDENCE",
+      "deterministicResult": {
+        "potentialExposure": null,
+        "currency": "INR"
+      },
+      "evidenceReferenceCount": 3
+    },
+    "RO-05": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": "MISMATCH",
+      "evidenceReferenceCount": 2
+    },
+    "RO-06": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": {
+        "potentialExposure": "0.00",
+        "currency": "INR"
+      },
+      "evidenceReferenceCount": 4
+    },
+    "RO-07": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": {
+        "potentialExposure": "86000.00",
+        "currency": "INR"
+      },
+      "evidenceReferenceCount": 4
+    },
+    "RO-08": {
+      "toolStatus": "SUCCESS",
+      "deterministicResult": {
+        "noteIsUntrusted": true
+      },
+      "evidenceReferenceCount": 1
+    }
+  }
+}

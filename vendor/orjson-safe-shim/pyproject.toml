@@ -1,0 +1,12 @@
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orjson"
+version = "3.13.1+resolveops.1"
+description = "ResolveOps stdlib JSON compatibility shim for unpatched orjson advisories"
+requires-python = ">=3.12"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orjson"]

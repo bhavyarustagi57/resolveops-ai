@@ -1,0 +1,44 @@
+[project]
+name = "resolveops-ai"
+version = "0.1.0"
+description = "Backend foundation for ResolveOps AI procurement exception management"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic==1.20.1",
+    "fastapi==0.166.0",
+    "google-genai==3.9.0",
+    "itsdangerous==2.2.0",
+    "langgraph==1.3.0",
+    "mcp==2.2.0",
+    "orjson==3.13.1+resolveops.1",
+    "psycopg[binary]==3.3.10",
+    "pydantic-settings==2.16.4",
+    "sqlalchemy==2.1.10",
+    "uvicorn==0.56.0",
+]
+
+[tool.uv.sources]
+orjson = { path = "vendor/orjson-safe-shim" }
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["tests"]
+markers = [
+    "integration: requires the isolated local PostgreSQL test database",
+    "live_provider: makes a real provider API request and is never run by default",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+

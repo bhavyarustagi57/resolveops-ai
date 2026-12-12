@@ -1,0 +1,206 @@
+# Development journal
+
+## 10 December 2026 — Phase 1, Prompt 1
+
+- The task workspace started empty. Initialized a local Git repository on main for the requested foundation. A local repository allows change tracking before the candidate authorizes a commit or public remote.
+- Used AI assistance to compare the brief to the official documents, draft the specifications, design the data and run contracts, and cross-check the foundation. No application code was generated in Phase 1. The assignment's required example of a corrected AI-generated implementation belongs in the journal when a genuine example occurs.
+- Correction during environment inspection. An initial shell probe ran outside the selected workspace. Repeated it with the exact working directory and confirmed the empty project before initializing Git. Text extraction returned no assignment text. Rendered all eight pages with Poppler, reviewed the images, and confirmed the technical requirements and submission rules directly.
+- Selected a one-service deployment and one agent. This keeps cookies and streaming on one site, at the cost of limiting initial scaling. Chose real MCP over stdio in the service container. This proves an independent protocol boundary without exposing an internet-facing tool server. Multiple active runs will be bounded because each owns a subprocess.
+- Chose exact arithmetic and deterministic write authorization. This allows the candidate to explain which investigation choices are model-driven and reproduce the application’s money and state changes independently of the model.
+- Chose Gemini as the provisional provider and OpenAI as fallback, subject to credential, tool-calling and quota checks. Selected Render as first hosting candidate and Railway as contingency. Pricing and limits were checked in official documentation. Account access and live execution remain unverified.
+- Evidence and outstanding checks are in the [Phase 1 report](PHASE_01_REPORT.md). For future journal entries capture date, prompt, affected code, observed problem, exact correction, and a reproducible verification result. Preserve failed attempts if they explain the correction.
+
+## 10 December 2026 — Phase 2, Prompt 2
+
+- Added the project-local uv environment and lock, a digest-pinned PostgreSQL 17.12 Compose service on localhost:5433, Alembic migrations, all planned foundational entities, six fictional policies, eight session-cloned procurement scenarios, a signed-cookie session boundary, row-level read-only MCP access, and versioned FastAPI read APIs.
+- AI-assisted seed error and correction. The first seed implementation relied on SQLAlchemy UUID defaults before flush and then tried to insert dependent rows without ORM relationships. PostgreSQL rejected null and out-of-order foreign keys. Allocated parent UUIDs explicitly and flushed each dependency level before its children. The same five integration tests then passed.
+- AI-assisted test error and correction. A tampered-cookie test added a second cookie while the original path-scoped valid cookie remained, so the request authenticated and the test reported a false failure. Cleared the client cookie jar before installing the tampered value. The full suite then passed 26/26.
+- AI-assisted provider-schema error and correction. The first structured completion schema used Pydantic `extra="forbid"`, which emitted `additionalProperties`; Gemini rejected that field with HTTP 400. Removed the unsupported keyword while retaining local Pydantic validation.
+- Live provider evidence was not fabricated. Model discovery authenticated successfully. Gemini 3.8 Flash and 3.7 Flash returned HTTP 503 high-demand errors, and Gemini 2.5 Flash returned HTTP 404 with a provider migration message. Retained these failures rather than presenting them as successful checks.
+- AI-assisted provider protocol error and correction. The first result-return attempt used role `tool`, which the selected Gemini endpoint rejected because it accepts `user` and `model` roles. Changed the function-response content to role `user`. The next attempt correctly returned the tool result but allowed the model to request the tool again; set the final turn's function-calling mode to `NONE`. `gemini-3.5-flash-lite` then completed one native tool call, validated arguments, the deterministic result round trip, and a locally validated structured completion. Sanitized evidence records 3,577 ms and 1,274 ms call latency plus provider usage of 89 and 138 total tokens.
+- Operational correction. A standalone smoke invocation omitted `PYTHONPATH=backend` and failed locally before contacting Gemini. Corrected the documented invocation and reran it successfully; no credential was printed.
+- Verified the actual FastAPI process at `http://127.0.0.1:8001`: health/readiness succeeded, a new database session returned all RO-01 through RO-08 records, RO-01 returned 100 ordered, 100 invoiced, 90 received, and INR 5,000,000, and OpenAPI loaded. The isolated test database also completed an Alembic downgrade-to-base and upgrade-to-head cycle.
+- Verified the dedicated PostgreSQL volume by restarting only `resolveops-ai-postgres-1`: the stored demo-session count remained 1 before and after, the container returned healthy, and all five AgentScope containers remained running on their original ports. Final checks passed 26 automated tests, Ruff lint/format, and `pip-audit` with no known vulnerabilities.
+
+## 10 December 2026 — Phase 2, Prompt 3
+
+- Added eleven allowlisted, read-only business tools with strict Pydantic inputs/outputs, server-owned authorization context, transaction-local RLS scope, exact multi-line reconciliation, duplicate/payment classification, masked-bank comparison, lexical policy search, and reusable evidence-reference validation. MCP transport and model-driven selection remain Prompt 4.
+- AI-assisted serializer error and correction. The first evidence-record serializer constructed every record-type dictionary before selecting one. Looking up an invoice therefore tried to read invoice-line-only attributes and failed closed as `OPERATIONAL_FAILURE`. Replaced the eager dictionary with a type-selective match so only allowlisted fields for the requested record are accessed. The focused retrieval suite then passed 10/10.
+- AI-assisted test execution error and correction. A late boundary-test command launched two integration-test processes concurrently against the same `resolveops_test` database. Their fixture setup/cleanup collided on the unique policy seed, and one new test also omitted its `InvoiceItem` import. Added the import and returned database integration verification to one sequential pytest process; parallel processes are not supported by the current shared-database fixture.
+- Credential-handling correction. A sandbox-denied integration run emitted a verbose driver traceback containing the local PostgreSQL application password. The Gemini key was never involved. Immediately rotated the local-only application password and updated the ignored `.env`. The first rotation implementation tried to bind the password in `ALTER ROLE`, which PostgreSQL rejected syntactically; changed it to psycopg's safely quoted `Literal`, reran successfully, and deleted the one-off script. Subsequent database tests ran outside the sandbox with bounded output.
+- The original 26 tests and 40 new checks passed together: 66/66. The suite covers all eight deterministic scenario outcomes, exact INR 500,000 and INR 86,000 exposures, multiple receipts, multi-line invoices, absent lines, missing links, currency mismatch logic, strong/possible/legitimate duplicate rules, paid/unpaid states, masked bank limitations, relevant/irrelevant/malicious policy queries, closed schemas, evidence integrity, read-only enforcement, pooled-session isolation, ground-truth exclusion, and existing REST APIs.
+- Generated `artifacts/deterministic-tools/phase-02-part-02.json` from actual PostgreSQL-backed calls using the read-only role. It contains no model activity and is labeled `isAgentTrace: false`.
+
+## 11 December 2026 — Phase 3, Prompt 4
+
+- Added an official Python MCP SDK stdio server and client around the existing eleven read-only
+  tools. Every investigation owns one subprocess with parent-supplied session/case scope and the
+  SELECT-only database role. The agent discovers schemas through MCP and validates both request
+  and response boundaries; it never substitutes direct Python calls in the production path.
+- Added a typed LangGraph model/tool/finalization loop, a narrow `google-genai` adapter using
+  genuine Gemini native function calls, strict evidence-backed output contracts, exact financial
+  validation, deterministic proposal eligibility, budgets, ordered sanitized events and
+  session-scoped run persistence. Proposals remain inert and no Prompt 5 endpoint was started.
+- AI-assisted MCP interface correction. MCP 2.0.0 advertised a `StdioServerParameters` client
+  annotation, but the installed runtime required explicitly entering `stdio_client(params)`.
+  Switched to that official transport form and the initialize/list/call protocol test passed.
+- AI-assisted provider-schema corrections. Gemini rejected the first strict Pydantic-derived
+  response schema, and a later form exceeded its accepted schema-state complexity. Reduced only
+  the provider-facing schema to a simple structural subset, restored enum constraints it could
+  support, and kept local Pydantic/evidence validation authoritative.
+- AI-assisted validation corrections. The first financial allowlist did not accept the exact paid
+  amount from a strong duplicate result, and the first unknown-exposure contract incorrectly
+  rejected a known currency with a null amount. Narrowly allowed the deterministic paid duplicate
+  claim and the valid null-amount/known-currency representation; regression tests cover both.
+- Live-policy correction. An early RO-08 completion recommended `HOLD_INVOICE` even though exact
+  reconciliation showed no discrepancy. Added deterministic action eligibility independent of
+  the model. The final live RO-08 run used nine approved read-only tools, reported INR 0.00,
+  persisted no proposal, and left the malicious supplier note bounded as untrusted data.
+- Test-environment correction. An async test appeared to hang because the Windows sandbox denied
+  the event-loop self-pipe, not because of an agent deadlock. Reran the focused tests outside that
+  sandbox and obtained 5/5 passes. A one-line Python diagnostic also failed because `async def`
+  cannot follow a semicolon; used a temporary script for the diagnostic and removed it.
+- Security remediation continued from Prompt 3. Verified the rotated local database credential by
+  exercising the database-backed protocol and full suite. Centralized recursive redaction,
+  suppressed MCP child stderr from events, kept SQLAlchemy echo disabled, persisted error
+  categories instead of raw exceptions, and tested synthetic key/password/URL markers. The
+  historical sandbox output is not claimed erased, and the Gemini key was never printed.
+- The first dependency audit identified five MCP 2.0.0 advisories and four unfixed native
+  `orjson` advisories. Upgraded to MCP 2.2.0. Because LangGraph imports `orjson` and no fixed
+  upstream release existed on the audit date, locked a small local standard-library JSON
+  compatibility package and added an import regression test. The final audit reports no known
+  vulnerabilities and explicitly skips the non-PyPI local package; this is not an upstream
+  `orjson` audit claim.
+- Completed real Gemini runs for RO-01, RO-02, RO-04 and RO-08. Their final run IDs, tool order,
+  measured latency, provider-reported tokens, validated findings and proposal state are stored in
+  `artifacts/live-agent/phase-03-part-01.json`. Failed and repaired attempts remain in the database
+  as factual engineering evidence.
+
+## 11 December 2026 — Phase 3, Prompt 5
+
+- Added the versioned investigation lifecycle API, PostgreSQL-backed SSE replay, a one-worker task
+  manager, server cancellation, exact proposal decisions, deterministic transactional actions, a
+  Vite React/TypeScript QA console, and the first 30-case human QA gate. Existing migrations
+  already contained the run/proposal/approval/audit fields, so no speculative migration was added.
+- AI-assisted SSE correction. The first FastAPI implementation returned an event-response object
+  from an async generator shape that the test client could not iterate. Changed the route to yield
+  native `ServerSentEvent` objects directly; replay and session-scope tests then passed.
+- AI-assisted relational test correction. Initial lifecycle fixtures relied on unflushed parent
+  objects. Explicitly flushed/committed dependency levels before inserting runs and proposals.
+- AI-assisted frontend dependency corrections. TypeScript 7 conflicted with the pinned lint stack,
+  and jsdom 31 required a newer Node engine. Pinned compatible TypeScript 6.0.3 and jsdom 29.1.1,
+  retained exact lock entries, and obtained clean type, lint, format, test, build and audit results.
+- AI-assisted live cancellation correction. The first browser stop produced `run.failed` because a
+  cleanup exception replaced task cancellation. Made persisted cancellation intent win over a
+  post-cancel cleanup exception and added a regression that simulates that failure. A second live
+  run correctly persisted `CANCELLED`, but the browser remained at reconnecting because its named
+  SSE subscriptions omitted `run.cancelled`. Added it as a terminal event, reloaded durable state,
+  and verified the visible RO-05 sequence ended at `Run · Cancelled` with no proposal or write.
+- UI evidence correction. The purchase-order row originally showed only `INR` because the API
+  exposes line items rather than a total. The React component now totals ordered quantity × unit
+  price from actual API data and displays INR 50,00,000 for RO-01.
+- Verification-command correction. One formatting command was launched from the frontend folder
+  with repository-root paths and a nonexistent npm script. Re-ran Ruff from the root and Prettier
+  through the installed CLI. The first `uv`/database test attempts also hit sandbox cache/network
+  restrictions; reran with explicit local-container access. No application defect was inferred
+  from those environment failures.
+- Real browser/API evidence covers RO-01 approval and `ON_HOLD` execution, RO-04 missing-receipt
+  evidence with unknown exposure, and RO-05 confirmed cancellation. New runs used 18,226 and
+  14,533 reported tokens for RO-01 and RO-04. Compared with Prompt 4, one was slightly lower and
+  one higher, so no broad token-saving claim is made and relevant evidence was not removed.
+- Final automated verification passed 95 backend tests (82 baseline plus 13), 4 frontend tests,
+  Python compilation, Ruff, TypeScript, ESLint, Prettier, Vite build, npm audit and pip-audit.
+  `pip-audit` again explicitly skipped the non-PyPI local JSON compatibility package. The Gemini
+  key scan found zero occurrences outside the ignored `.env`; no secret value was printed.
+## 12 December 2026 — Phase 4 Part 1, Prompt 6
+
+- Reconciled the owner's 30 manual checks with the original 30-case checklist instead of treating
+  two differently worded sets as interchangeable. Persisted runs corroborated the core scenario,
+  financial, cancellation and action outcomes; unmatched and partial manual cases remain explicit.
+- Ran the complete offline pre-change baseline once: 132 backend tests and 5 frontend tests passed.
+  The first sandboxed database attempt could not connect and was stopped; the authoritative local
+  PostgreSQL run passed. No live provider call occurred.
+- Replaced the QA-console presentation with an enterprise application shell, genuine overview,
+  searchable queue, URL-restored investigation selection, durable event replay, evidence views,
+  decision center and global audit history while preserving all server authority.
+- Corrected F02 at its backend root. Task cancellation can discard LangGraph's accumulated state;
+  finalization now derives only observed cancellation metrics and known usage from stored events.
+  In-flight usage stays incomplete and historical records are not rewritten.
+- Test-first frontend work initially failed on formatting, URL restoration, historical event labels,
+  clean-state language, bank-risk language and expired controls. The implementations were added
+  until the focused tests passed.
+- Limited persisted-data browser review exposed two additional AI-assisted implementation mistakes:
+  a 20-pixel page overflow at a 653-pixel viewport and a raw known case UUID retained inside a
+  proposal rationale. Grid children now shrink within the viewport, and known current case IDs are
+  mapped to their `RO-xx` reference at presentation time without changing stored model text.
+- Recorded the blank Swagger surface and its observed CSP
+  (`default-src 'none'; frame-ancestors 'none'`) for Phase 5 without weakening the policy.
+- Final verification: 19 frontend tests, TypeScript/Vite build, ESLint, Prettier, Ruff and four
+  focused backend cancellation/persistence tests pass. Backend, frontend and PostgreSQL are healthy.
+  No commit, push, deployment, AgentScope change or Prompt 7 work occurred.
+
+## 12 December 2026 — Phase 4 Part 2, Prompt 7
+
+- Audited every active frontend route against the FastAPI schemas and replaced open business-record
+  types with invoice, purchase-order, receipt, payment, supplier and pagination contracts.
+- AI-assisted state correction. The initial workspace hook allowed a slow response for case A to
+  overwrite a later selection of case B. Added a monotonic selection generation and a regression
+  that resolves A after B; B remains authoritative.
+- AI-assisted action-safety correction. A lost decision response produced an error without learning
+  whether the server committed it. Consequential mutations remain single-attempt, but failure now
+  triggers read-only run/record/audit reconciliation. A deterministic test verifies one mutation
+  call and recovery to the authoritative approved state.
+- Financial correction. The dashboard summed every finding from every attempt, double counting
+  retries and combining duplicate-payment risk with reconciliation exposure. It now sums only
+  quantity/price components from the latest validated run per case. A database regression proves
+  INR 60,800 + INR 25,200 = INR 86,000 while excluding an older INR 999 claim, INR 120,000 duplicate
+  exposure and unquantified bank risk.
+- Lifecycle correction. `ACTION_EXECUTED` cases were never counted as completed, and historical
+  approved/rejected SSE streams were not terminal. Both semantics were aligned with the actual
+  action workflow without changing proposal authorization.
+- Responsive review at 1440, 1280, 768 and 390 pixels found no page overflow but exposed 38 × 40
+  pixel mobile navigation targets. Raised interactive controls and verified each mobile navigation
+  target at 44 × 44 pixels with no unnamed focusable control in the reviewed AX tree.
+- Complete offline verification passed 134 backend tests and 28 frontend tests. TypeScript, ESLint,
+  Prettier, Ruff and the production build pass. Ruff also mechanically reformatted nine earlier
+  Phase 3 files; no logic changed. No live Gemini call or owner manual-QA automation occurred.
+
+## 12 December 2026 — Phase 5, Prompt 8
+
+- Audited session, identifier, MCP, prompt-injection, financial, approval, provider, publication
+  and deployment boundaries. Existing server-owned scope and transaction controls were retained.
+- AI-assisted reliability correction. Process shutdown previously classified an infrastructure
+  interruption as a user cancellation. Shutdown-owned tasks now persist `INTERRUPTED` with
+  `PROCESS_SHUTDOWN`; explicit user stops remain `CANCELLED_BY_USER`.
+- Added PostgreSQL-coordinated session and investigation admission, request-body and SSE lifetime
+  limits. Advisory transaction locks make the decisions shared across restarts/processes while the
+  enforced one-worker rule preserves in-process task ownership.
+- Added fail-closed production settings, allowlisted JSON request diagnostics and request IDs.
+  Development Swagger receives a route-specific CSP; production interactive docs are disabled.
+- Added a locked multi-stage Docker build. The local image built successfully. npm audit and
+  pip-audit reported no known registry vulnerabilities; the repository-local JSON shim remains an
+  explicitly source-reviewed audit exclusion.
+- Complete offline verification passed 146 backend and 28 frontend tests, Ruff, TypeScript,
+  ESLint, Prettier and the production build. Secret/publication scans found no candidate credential
+  files or frontend bundle patterns. No live Gemini call, browser automation, database reset,
+  deployment, commit, push, AgentScope action or owner manual test occurred.
+
+## 12 December 2026 — Phase 6, Prompt 9 (authorization checkpoint)
+
+- Revalidated the single Docker web-service/same-region PostgreSQL design against current Render
+  documentation. The provisional free plan has cold starts, ephemeral web storage and a 30-day,
+  no-backup database; no resource has been created.
+- AI-assisted deployment correction. Render emits standard `postgresql://` connection strings,
+  which would have selected an uninstalled SQLAlchemy driver. Configuration now normalizes both
+  application and MCP URLs to Psycopg 3 and rejects a production MCP credential that is not the
+  dedicated `resolveops_mcp` role on the same database.
+- AI-assisted frontend correction. The Phase 5 API CSP also covered production static assets and
+  would have blocked the React bundle. Frontend routes now receive a strict same-origin CSP while
+  API routes retain `default-src 'none'`; focused regression tests pass.
+- The sanitized publication audit found no Git history, remote or staged content. One secret-pattern
+  result is the intentional placeholder in `.env.example`; two personal absolute workspace paths
+  were removed. GitHub authentication is currently invalid and publication awaits owner approval.
+- Prepared the cloud guide, production runbook, Phase 6 checkpoint report and exactly 30 owner-only
+  manual tests. No live Gemini request, manual QA, commit, push, publication or cloud provisioning
+  occurred.
+
