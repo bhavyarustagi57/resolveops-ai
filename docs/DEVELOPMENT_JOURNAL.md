@@ -204,3 +204,39 @@
   manual tests. No live Gemini request, manual QA, commit, push, publication or cloud provisioning
   occurred.
 
+## 12 December 2026 — Phase 6 production MCP privilege blocker
+
+- Published commit `eaedc4d` and deployed the free Singapore Render service. Engineering smoke
+  checks passed for frontend assets, health/readiness, authentication boundary, corrected CORS,
+  security headers and the secure production session cookie without starting an investigation.
+- AI-assisted security correction. The initial deployment plan incorrectly treated a second
+  Render-managed rotation credential as an independent least-privilege role. Catalog diagnostics
+  proved `session_user=resolveops_mcp` but `current_user=resolveops_admin`; direct administrator
+  membership allowed both inheritance and `SET`, and a global role setting selected the
+  administrator. The public service was suspended immediately. No business mutation or live Gemini
+  request occurred during diagnosis.
+- Prepared, but did not apply, the permanent correction: independently SQL-created
+  `resolveops_mcp_runtime`, migration `9c42a6d1e8f0` to retarget grants and RLS, forbidden connection
+  override validation, fail-closed startup/transaction privilege checks, explicit read-only MCP
+  transactions, secure hidden-input bootstrap/diagnostic tools and deterministic security tests.
+- Verification passed: 27 focused security/configuration tests, all 95 unit tests, Ruff, Python
+  compilation, Alembic head inspection and offline SQL generation for the new revision. Production
+  SQL was not executed and no secret value appeared in test output.
+- Production SQL, credential configuration, commit, push, redeployment and service resumption remain
+  owner-gated. The temporary external database `/32` remains only for the authorized correction
+  workflow and must be removed immediately after final database verification.
+- Owner-authorized production bootstrap created `resolveops_mcp_runtime`; read-only catalog checks
+  confirmed LOGIN, NOINHERIT, no memberships, restricted flags and a read-only default. Authorized
+  migration `9c42a6d1e8f0` then applied transactionally. Production verification passed authenticated
+  and effective identity, exact SELECT scope, denied writes/schema creation, administrator
+  isolation, actual read-only transactions, policy metadata, empty-scope denial and known-session
+  RLS isolation. The public service remained suspended and no model call occurred.
+- AI-assisted test-output mistake. The first sandboxed integration run could not reach the
+  localhost-only PostgreSQL port, and its raw exception output included the local development
+  database password. Subsequent test commands capture and sanitize failures before emitting them.
+  The credential is local-only and the database port is bound to `127.0.0.1`; local credential
+  rotation remains a separate owner decision before publication.
+- Complete offline verification passed 176 backend tests and 28 frontend tests. Ruff, Python
+  formatting, TypeScript, ESLint, Prettier and the production frontend build pass. Zero live Gemini
+  calls, commits, pushes, redeployments or service resumptions occurred.
+

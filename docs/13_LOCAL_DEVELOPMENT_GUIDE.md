@@ -57,7 +57,7 @@ The verified local model is `gemini-3.5-flash-lite` with `google-genai==3.9.0`. 
 
 ## Database roles
 
-The application credential owns migrations and transactions. The `resolveops_mcp` role receives only `SELECT` on policy and procurement evidence tables. PostgreSQL row-level security requires the server to set `app.demo_session_id`; without that scope it sees no session-owned rows. It has no write grants. Tests exercise both the row filter and a denied `UPDATE`.
+The application credential owns migrations and transactions. The local `resolveops_mcp` role receives only `SELECT` on policy and procurement evidence tables. Production uses the independently SQL-created `resolveops_mcp_runtime` role. PostgreSQL row-level security requires the server to set `app.demo_session_id`; without that scope it sees no session-owned rows. The MCP transaction is explicitly read-only and has no write grants. Tests exercise both the row filter and a denied `UPDATE`.
 
 ## Safe reset
 

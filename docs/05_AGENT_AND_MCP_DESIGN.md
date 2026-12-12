@@ -33,7 +33,7 @@ Prompt 3 implements these seven approved names plus `get_supplier`, `get_payment
 The production agent now launches the official MCP SDK server over stdio for each investigation,
 initializes the session, discovers and compares all eleven schemas, and routes every model-selected
 call through that protocol. The child receives parent-owned session/case scope and the
-`resolveops_mcp` database URL through a minimal environment, never through model arguments or the
+restricted MCP database URL through a minimal environment, never through model arguments or the
 command line. The repository sets PostgreSQL RLS transaction-locally for every call.
 
 Reconciliation is deterministic. When both price and quantity differ, compute net variance directly from invoice amount minus supported amount and use a nonoverlapping decomposition. For missing evidence return partial values with explicit unknowns. Policy retrieval uses curated topic/status metadata, tag ranking and bounded excerpts; embeddings would add another service without a clear benefit for this small catalog.

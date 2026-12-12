@@ -29,6 +29,7 @@ def _server(context) -> StdioServerParameters:
             "RESOLVEOPS_MCP_SESSION_ID": str(context.session_id),
             "RESOLVEOPS_MCP_CASE_ID": str(context.case_id),
             "RESOLVEOPS_MCP_DATABASE_URL": _test_readonly_url(),
+            "RESOLVEOPS_MCP_EXPECTED_ROLE": get_settings().mcp_database_role,
         },
     )
 

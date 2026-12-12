@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: str = Field(repr=False)
     test_database_url: str | None = Field(default=None, repr=False)
     mcp_readonly_database_url: str | None = Field(default=None, repr=False)
+    mcp_database_role: str = "resolveops_mcp"
     session_signing_key: SecretStr
     session_max_age_seconds: int = Field(default=86400, ge=300, le=604800)
     llm_provider: str = "gemini"
@@ -68,10 +69,36 @@ class Settings(BaseSettings):
         else:
             app_database = make_url(self.database_url)
             mcp_database = make_url(self.mcp_readonly_database_url)
-            if mcp_database.username != "resolveops_mcp":
-                problems.append("MCP_READONLY_DATABASE_URL must use the resolveops_mcp role")
-            app_location = (app_database.host, app_database.port, app_database.database)
-            mcp_location = (mcp_database.host, mcp_database.port, mcp_database.database)
+            if self.mcp_database_role != "resolveops_mcp_runtime":
+                problems.append("MCP_DATABASE_ROLE must equal resolveops_mcp_runtime")
+            if mcp_database.username != self.mcp_database_role:
+                problems.append("MCP_READONLY_DATABASE_URL must use MCP_DATABASE_ROLE")
+            identity_override_keys = {
+                "user",
+                "role",
+                "options",
+                "service",
+                "servicefile",
+                "passfile",
+                "host",
+                "port",
+                "dbname",
+                "database",
+            }
+            if identity_override_keys.intersection(mcp_database.query):
+                problems.append(
+                    "MCP_READONLY_DATABASE_URL contains a forbidden connection override"
+                )
+            app_location = (
+                (app_database.host or "").lower().rstrip("."),
+                app_database.port or 5432,
+                app_database.database,
+            )
+            mcp_location = (
+                (mcp_database.host or "").lower().rstrip("."),
+                mcp_database.port or 5432,
+                mcp_database.database,
+            )
             if app_location != mcp_location:
                 problems.append(
                     "DATABASE_URL and MCP_READONLY_DATABASE_URL must target one database"

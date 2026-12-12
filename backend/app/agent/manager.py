@@ -22,10 +22,12 @@ class InvestigationTaskManager:
         provider_factory: Callable[[], ModelProvider],
         readonly_database_url: str,
         limits: RunLimits,
+        readonly_database_role: str | None = None,
     ) -> None:
         self.factory = factory
         self.provider_factory = provider_factory
         self.readonly_database_url = readonly_database_url
+        self.readonly_database_role = readonly_database_role
         self.limits = limits
         self._tasks: dict[UUID, asyncio.Task[None]] = {}
         self._shutdown_runs: set[UUID] = set()
@@ -51,6 +53,7 @@ class InvestigationTaskManager:
                     provider=self.provider_factory(),
                     database_factory=self.factory,
                     readonly_database_url=self.readonly_database_url,
+                    readonly_database_role=self.readonly_database_role,
                     limits=self.limits,
                     run_id=run_id,
                     existing_run=True,

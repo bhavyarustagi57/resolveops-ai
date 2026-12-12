@@ -4,7 +4,7 @@ The catalog is an explicit read-only allowlist implemented in `app.tools.registr
 
 ## Execution boundary
 
-The future model controls only each tool's input object. The backend creates `ToolContext(session_id, case_id)` from authenticated state and never accepts either identifier as a model argument. `execute_readonly_tool` opens a transaction with the `resolveops_mcp` credential, applies `app.demo_session_id` with transaction-local `set_config`, executes one allowlisted tool, validates the typed output, and rolls the read transaction back on close.
+The future model controls only each tool's input object. The backend creates `ToolContext(session_id, case_id)` from authenticated state and never accepts either identifier as a model argument. `execute_readonly_tool` opens an explicitly read-only transaction with the validated MCP identity, applies `app.demo_session_id` with transaction-local `set_config`, executes one allowlisted tool, validates the typed output, and rolls the read transaction back on close.
 
 All input and output models forbid extra fields. Every result uses one of these statuses: `SUCCESS`, `NO_MATCH`, `INSUFFICIENT_EVIDENCE`, `INVALID_INPUT`, `UNAUTHORIZED`, or `OPERATIONAL_FAILURE`. Unexpected errors become a generic failure without database details. Material facts include bounded evidence references with record type, UUID, field path, and case evidence version. Policy references also include the policy version.
 

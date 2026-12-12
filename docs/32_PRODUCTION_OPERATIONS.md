@@ -35,6 +35,11 @@ root, `/health`, `/ready`, 401 behavior and persistence. Do not downgrade a data
 migration has an explicitly reviewed safe downgrade. The current initial migration is additive;
 its destructive downgrade is not an operational rollback procedure.
 
+An MCP identity mismatch is a security-stop condition. Suspend the public service immediately if
+`session_user` or `current_user` differs from `resolveops_mcp_runtime`, if the role can inherit or
+set an administrator/owner role, or if write/schema privileges or incomplete RLS are detected.
+Never work around this by issuing `SET ROLE` while elevated membership remains available.
+
 ## Backup, expiry and incident limitations
 
 Free PostgreSQL has no backups and expires 30 days after creation, followed by a 14-day paid-upgrade

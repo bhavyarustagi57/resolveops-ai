@@ -19,6 +19,7 @@ from app.config import get_settings
 from app.db import SessionFactory
 from app.errors import AppError
 from app.observability import configure_structured_logging, request_id_context
+from app.tools.database import create_readonly_tool_session_factory
 
 logger = logging.getLogger("resolveops.api")
 settings = get_settings()
@@ -38,6 +39,10 @@ def _provider_factory() -> GeminiModelProvider:
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     readonly_url = settings.mcp_readonly_database_url or ""
+    readonly_factory = create_readonly_tool_session_factory(
+        readonly_url, expected_role=settings.mcp_database_role
+    )
+    readonly_factory.kw["bind"].dispose()
     manager = InvestigationTaskManager(
         SessionFactory,
         _provider_factory,
@@ -48,6 +53,7 @@ async def lifespan(application: FastAPI):
             max_reported_tokens=settings.run_max_reported_tokens,
             timeout_seconds=settings.run_timeout_seconds,
         ),
+        readonly_database_role=settings.mcp_database_role,
     )
     application.state.investigation_manager = manager
     manager.recover_interrupted()

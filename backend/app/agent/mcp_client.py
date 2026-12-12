@@ -8,6 +8,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from mcp import Client, StdioServerParameters, stdio_client
 from mcp.types import Tool
+from sqlalchemy.engine import make_url
 
 from app.tools.context import ToolContext
 
@@ -24,11 +25,15 @@ class ScopedMCPClient:
         context: ToolContext,
         database_url: str,
         *,
+        expected_database_role: str | None = None,
         root: Path | None = None,
         tool_timeout_seconds: float = 20,
     ) -> None:
         self.context = context
         self.database_url = database_url
+        self.expected_database_role = expected_database_role or make_url(database_url).username
+        if not self.expected_database_role:
+            raise ValueError("MCP database role is required")
         self.root = root or Path(__file__).resolve().parents[3]
         self.tool_timeout_seconds = tool_timeout_seconds
         self._client: Client | None = None
@@ -46,6 +51,7 @@ class ScopedMCPClient:
                 "RESOLVEOPS_MCP_SESSION_ID": str(self.context.session_id),
                 "RESOLVEOPS_MCP_CASE_ID": str(self.context.case_id),
                 "RESOLVEOPS_MCP_DATABASE_URL": self.database_url,
+                "RESOLVEOPS_MCP_EXPECTED_ROLE": self.expected_database_role,
             },
         )
         self._devnull = self._resources.enter_context(

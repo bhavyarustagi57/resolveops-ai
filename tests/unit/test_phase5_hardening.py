@@ -35,7 +35,10 @@ def test_valid_production_configuration_is_single_worker_and_disables_docs() -> 
         cors_origins="https://demo.example.edu",
         llm_model="model",
         gemini_api_key="provider-key",
-        mcp_readonly_database_url="postgresql+psycopg://readonly:test@db/resolveops",
+        mcp_database_role="resolveops_mcp_runtime",
+        mcp_readonly_database_url=(
+            "postgresql+psycopg://resolveops_mcp_runtime:test@db/resolveops"
+        ),
     )
 
     assert settings.cookie_secure is True
@@ -65,6 +68,7 @@ def test_production_requires_the_dedicated_mcp_role_on_the_same_database() -> No
         "cors_origins": "https://resolveops-ai.onrender.com",
         "llm_model": "model",
         "gemini_api_key": "provider-key",
+        "mcp_database_role": "resolveops_mcp_runtime",
     }
     with pytest.raises(ValidationError):
         _settings(
@@ -74,7 +78,40 @@ def test_production_requires_the_dedicated_mcp_role_on_the_same_database() -> No
     with pytest.raises(ValidationError):
         _settings(
             **production,
-            mcp_readonly_database_url="postgresql://resolveops_mcp:test@other-db/resolveops",
+            mcp_readonly_database_url=(
+                "postgresql://resolveops_mcp_runtime:test@other-db/resolveops"
+            ),
+        )
+
+
+def test_production_treats_explicit_default_postgres_port_as_same_database() -> None:
+    settings = _settings(
+        app_env="production",
+        cors_origins="https://resolveops-ai.onrender.com",
+        llm_model="model",
+        gemini_api_key="provider-key",
+        database_url="postgresql://resolveops_admin:test@internal-db/resolveops",
+        mcp_database_role="resolveops_mcp_runtime",
+        mcp_readonly_database_url=(
+            "postgresql://resolveops_mcp_runtime:test@internal-db:5432/resolveops"
+        ),
+    )
+
+    assert settings.mcp_database_role == "resolveops_mcp_runtime"
+
+
+@pytest.mark.parametrize("override", ["user=resolveops_admin", "options=-c%20role%3Dadmin"])
+def test_production_rejects_mcp_identity_connection_overrides(override: str) -> None:
+    with pytest.raises(ValidationError, match="forbidden connection override"):
+        _settings(
+            app_env="production",
+            cors_origins="https://resolveops-ai.onrender.com",
+            llm_model="model",
+            gemini_api_key="provider-key",
+            mcp_database_role="resolveops_mcp_runtime",
+            mcp_readonly_database_url=(
+                "postgresql://resolveops_mcp_runtime:test@db/resolveops?" + override
+            ),
         )
 
 

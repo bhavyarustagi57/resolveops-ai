@@ -13,7 +13,8 @@ then includes frontend assets, backend, migrations and MCP server in one runtime
 
 ## Required production configuration
 
-Required: `APP_ENV=production`, `DATABASE_URL`, `MCP_READONLY_DATABASE_URL`, a random
+Required: `APP_ENV=production`, `DATABASE_URL`, `MCP_READONLY_DATABASE_URL`,
+`MCP_DATABASE_ROLE=resolveops_mcp_runtime`, a random
 `SESSION_SIGNING_KEY`, explicit HTTPS `CORS_ORIGINS`, `LLM_PROVIDER=gemini`, `LLM_MODEL`,
 `GEMINI_API_KEY`, `API_WORKERS=1`, platform `PORT`, and an exact `TRUSTED_PROXY_IPS` value.
 Resource-limit settings may override the documented defaults. Secrets must be platform-managed,

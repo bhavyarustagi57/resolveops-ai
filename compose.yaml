@@ -10,6 +10,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_TEST_DB: ${POSTGRES_TEST_DB}
       MCP_DB_USER: ${MCP_DB_USER}
+      MCP_RUNTIME_DB_USER: resolveops_mcp_runtime
       MCP_DB_PASSWORD: ${MCP_DB_PASSWORD}
     ports:
       - "127.0.0.1:5433:5432"

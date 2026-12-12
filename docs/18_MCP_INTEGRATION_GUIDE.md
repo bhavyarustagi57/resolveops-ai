@@ -10,7 +10,7 @@ The parent process passes only a minimal environment plus three server-owned val
 
 - authorized demo-session UUID;
 - authorized case UUID; and
-- read-only `resolveops_mcp` database URL.
+- independently created, fail-closed `resolveops_mcp_runtime` database URL in production.
 
 Credentials never appear in command arguments. The Gemini key and browser session secret are not
 inherited. Child stderr is directed to the operating-system null sink, and stdout is reserved for

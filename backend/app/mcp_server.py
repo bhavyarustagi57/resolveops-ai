@@ -19,6 +19,7 @@ from app.tools.registry import BUSINESS_TOOL_REGISTRY, ToolNotAllowedError
 class MCPServerScope:
     context: ToolContext
     database_url: str
+    expected_database_role: str
 
     @classmethod
     def from_environment(cls) -> "MCPServerScope":
@@ -26,10 +27,13 @@ class MCPServerScope:
             session_id = UUID(os.environ["RESOLVEOPS_MCP_SESSION_ID"])
             case_id = UUID(os.environ["RESOLVEOPS_MCP_CASE_ID"])
             database_url = os.environ["RESOLVEOPS_MCP_DATABASE_URL"]
+            expected_database_role = os.environ["RESOLVEOPS_MCP_EXPECTED_ROLE"]
         except (KeyError, ValueError) as exc:
             raise RuntimeError("MCP authorization scope is missing or invalid") from exc
         return cls(
-            context=ToolContext(session_id=session_id, case_id=case_id), database_url=database_url
+            context=ToolContext(session_id=session_id, case_id=case_id),
+            database_url=database_url,
+            expected_database_role=expected_database_role,
         )
 
 
@@ -52,7 +56,9 @@ def _protocol_tools() -> list[mcp_types.Tool]:
 
 
 def create_mcp_server(scope: MCPServerScope) -> Server:
-    session_factory = create_readonly_tool_session_factory(scope.database_url)
+    session_factory = create_readonly_tool_session_factory(
+        scope.database_url, expected_role=scope.expected_database_role
+    )
 
     async def list_tools(_ctx, _params) -> mcp_types.ListToolsResult:
         return mcp_types.ListToolsResult(tools=_protocol_tools(), cacheScope="private", ttlMs=0)
@@ -66,6 +72,7 @@ def create_mcp_server(scope: MCPServerScope) -> Server:
                 params.name,
                 arguments,
                 session_factory=session_factory,
+                expected_role=scope.expected_database_role,
             )
         except ToolNotAllowedError:
             message = "Tool is not allowlisted"

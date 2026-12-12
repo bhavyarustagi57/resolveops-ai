@@ -18,6 +18,7 @@ async def execute_investigation(
     provider: ModelProvider,
     database_factory: sessionmaker[Session],
     readonly_database_url: str,
+    readonly_database_role: str | None = None,
     limits: RunLimits | None = None,
     run_id: UUID | None = None,
     existing_run: bool = False,
@@ -33,7 +34,11 @@ async def execute_investigation(
         model_id=provider.model_id,
         create_run=not existing_run,
     )
-    async with ScopedMCPClient(context, readonly_database_url) as mcp_client:
+    async with ScopedMCPClient(
+        context,
+        readonly_database_url,
+        expected_database_role=readonly_database_role,
+    ) as mcp_client:
         agent = InvestigationAgent(
             provider,
             mcp_client,
