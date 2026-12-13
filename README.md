@@ -1,117 +1,251 @@
 # ResolveOps AI
 
-**Official project title**  
-ResolveOps AI: An Agentic AI Platform for Intelligent Procurement Exception Management and Resolution
+**ResolveOps AI: An Agentic AI Platform for Intelligent Procurement Exception Management and
+Resolution**
 
-*From exception detection to resolution.*
+ResolveOps AI is a synthetic procurement-operations demonstration. A Gemini-powered LangGraph
+agent chooses which read-only MCP tools to call, gathers invoice, purchase-order, receipt, payment,
+supplier and policy evidence, and proposes a validated resolution. Exact financial calculations,
+evidence checks and authorization remain server-controlled. The model cannot directly change a
+record; a human decision and a separate execution request are required for supported synthetic
+actions.
 
-**Status** — Phase 6 deployment preparation is complete locally and awaiting owner authorization
-for GitHub publication and free Render resource creation. PostgreSQL, session-isolated synthetic
-data, genuine MCP stdio, typed LangGraph, Gemini native tool selection, durable SSE replay,
-confirmed cancellation, exact human approval, transactional synthetic actions, persistent audit
-history, the responsive React/TypeScript enterprise workspace, bounded public admission, structured
-diagnostics and a verified production container build are operational. Deployment remains an
-owner-authorized Phase 6 activity; all 30 production manual-QA cases remain NOT TESTED.
+[Open the public application](https://resolveops-ai-hardened-f9572ae.onrender.com) ·
+[Evaluation evidence](docs/33_EVALUATION_FRAMEWORK.md) ·
+[Developer onboarding](docs/13_LOCAL_DEVELOPMENT_GUIDE.md) ·
+[Architecture](docs/03_SYSTEM_ARCHITECTURE.md)
 
-ResolveOps AI is a procurement operations workspace. An AI agent chooses which business records and policies to inspect. The application calculates discrepancies, shows the evidence and proposed action, and applies eligible changes to synthetic records after human approval.
+> Verification status: 237/237 in the previously completed full regression, 52/52 in the focused
+> Prompt 10 evaluation selection, and 28 of 30 Phase 6 production tests fully passed. Tests 28 and
+> 30 remain partial. Mock-provider evaluation results are deterministic contract evidence, not live
+> Gemini accuracy.
 
-| Planning document | What it covers |
-| --- | --- |
-| [Assignment requirements](docs/01_ASSIGNMENT_REQUIREMENTS.md) | Assignment sources, R01–R18, and verification evidence |
-| [Product specification](docs/02_PRODUCT_SPECIFICATION.md) | Users, eight scenarios, and acceptance criteria |
-| [System architecture](docs/03_SYSTEM_ARCHITECTURE.md) | Application boundaries, events, and cancellation |
-| [Database design](docs/04_DATABASE_DESIGN.md) | Records, constraints, and transactions |
-| [Agent and MCP](docs/05_AGENT_AND_MCP_DESIGN.md) | Tool contracts, model decisions, and permissions |
-| [UI and UX plan](docs/06_UI_UX_PLAN.md) | Screens, interaction, and accessibility |
-| [Roadmap](docs/07_IMPLEMENTATION_ROADMAP.md) | Eight phases and 12 prompts |
-| [Test and evaluation plan](docs/08_TEST_AND_EVALUATION_PLAN.md) | Test layers and three human verification gates |
-| [Deployment plan](docs/09_DEPLOYMENT_PLAN.md) | Hosting, model credentials, and budget |
-| [Risk register](docs/10_RISK_REGISTER.md) | Constraints and release risks |
-| [Development journal](docs/DEVELOPMENT_JOURNAL.md) | Decisions, corrections, and evidence |
-| [Phase 1 report](docs/PHASE_01_REPORT.md) | Environment, verification, and decision |
-| [Synthetic dataset](docs/11_SYNTHETIC_DATASET_REFERENCE.md) | Fictional records, scenarios, and expected test outcomes |
-| [Backend API](docs/12_BACKEND_API_REFERENCE.md) | Versioned endpoints, cookies, pagination, and errors |
-| [Local development](docs/13_LOCAL_DEVELOPMENT_GUIDE.md) | Setup, migrations, tests, and safe reset commands |
-| [Phase 2 backend report](docs/PHASE_02_PART_01_REPORT.md) | Infrastructure, provider, tests, and A01–A20 evidence |
-| [Business tool catalog](docs/14_BUSINESS_TOOL_CATALOG.md) | Eleven allowlisted contracts and MCP-readiness boundaries |
-| [Financial reconciliation](docs/15_FINANCIAL_RECONCILIATION.md) | Exact formulas, missing evidence, and duplicate/bank rules |
-| [Policy retrieval](docs/16_POLICY_RETRIEVAL_DESIGN.md) | Deterministic ranking, security, alternatives, and limits |
-| [Phase 2 completion report](docs/PHASE_02_PART_02_REPORT.md) | B01–B25 evidence and Phase 3 gate |
-| [LangGraph agent architecture](docs/17_LANGGRAPH_AGENT_ARCHITECTURE.md) | Typed state, transitions and budgets |
-| [MCP integration](docs/18_MCP_INTEGRATION_GUIDE.md) | Private stdio transport, discovery and scope |
-| [Agent output and evidence](docs/19_AGENT_OUTPUT_AND_EVIDENCE.md) | Structured results, exact claims and proposals |
-| [Agent observability](docs/20_AGENT_EXECUTION_AND_OBSERVABILITY.md) | Ordered events, persistence, usage and latency |
-| [Agent security boundaries](docs/21_AGENT_SECURITY_BOUNDARIES.md) | Injection, credential and dependency controls |
-| [Phase 3 Part 1 report](docs/PHASE_03_PART_01_REPORT.md) | Prompt 4 evidence and C01–C30 audit |
-| [Streaming and cancellation](docs/22_STREAMING_AND_CANCELLATION.md) | SSE replay, task ownership, stop semantics and limits |
-| [Human approval and execution](docs/23_HUMAN_APPROVAL_AND_EXECUTION.md) | Exact proposal binding and transactional actions |
-| [Local QA interface](docs/24_LOCAL_QA_INTERFACE_GUIDE.md) | Browser workflow and restart instructions |
-| [Phase 3 manual QA](docs/qa/PHASE_03_MANUAL_QA.md) | Owner-run checklist; reconciled results retain unmatched and partial items |
-| [Phase 3 Part 2 report](docs/PHASE_03_PART_02_REPORT.md) | Prompt 5 evidence and D01–D30 audit |
-| [Phase 4 Part 1 report](docs/PHASE_04_PART_01_REPORT.md) | Prompt 6 design-system and frontend foundation evidence |
-| [Frontend architecture](docs/26_FRONTEND_ARCHITECTURE.md) | React boundaries, navigation, streaming and action safety |
-| [Frontend integration and UX](docs/27_FRONTEND_INTEGRATION_AND_UX.md) | Prompt 7 contracts, lifecycle, financial and accessibility rules |
-| [Phase 4 completion report](docs/PHASE_04_PART_02_REPORT.md) | Prompt 7 evidence and G01–G25 audit |
-| [Security threat model](docs/28_SECURITY_THREAT_MODEL.md) | Phase 5 threats, safeguards and residual exposure |
-| [Reliability and observability](docs/29_RELIABILITY_AND_OBSERVABILITY.md) | Limits, diagnostics, recovery and token review |
-| [Pre-deployment readiness](docs/30_PRE_DEPLOYMENT_READINESS.md) | Container, configuration and deployment authorization gate |
-| [Phase 5 report](docs/PHASE_05_REPORT.md) | Prompt 8 evidence and H01–H26 audit |
-| [Cloud deployment guide](docs/31_CLOUD_DEPLOYMENT_GUIDE.md) | Render architecture, costs, variables and provisioning order |
-| [Production operations](docs/32_PRODUCTION_OPERATIONS.md) | Monitoring, restart, rollback and expiry limitations |
-| [Phase 6 manual QA](docs/qa/PHASE_06_MANUAL_QA.md) | Exactly 30 owner-operated production checks, initially NOT TESTED |
-| [Phase 6 report](docs/PHASE_06_REPORT.md) | Prompt 9 authorization checkpoint and I01–I25 status |
+## The problem
 
-The demo uses fictional companies and records. Its supported actions change synthetic internal case state. Payments, supplier contact, and live procurement integrations are outside scope. A single application instance is the initial operating assumption.
+Procurement teams investigate exceptions by comparing records held in different systems. An
+invoice may exceed the received quantity, use a different price, duplicate a prior payment, lack a
+receipt or reference changed supplier-bank details. Manual review is slow and inconsistent, while
+a conventional chatbot cannot safely establish authoritative amounts or execute business changes.
 
-## Quick start on Windows
+ResolveOps AI combines model-directed evidence gathering with deterministic controls:
 
-Prerequisites are Python 3.12, uv, Docker Desktop, and PowerShell. Keep real values only in the ignored `.env` file.
+- the model decides which approved tools to call;
+- a private MCP server retrieves only session-scoped evidence;
+- server code calculates financial exposure with exact decimal arithmetic;
+- structured output must match retrieved evidence and supported actions;
+- one bounded repair is allowed for invalid output;
+- consequential actions require an explicit human decision and a separate execution request; and
+- every investigation, decision and synthetic mutation is retained in an audit trail.
 
-```powershell
-uv sync --all-groups
-docker compose up -d --wait
-.\.venv\Scripts\alembic.exe upgrade head
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001 --workers 1
-Set-Location frontend
-npm ci --ignore-scripts
-npm run dev
+## Supported scenarios
+
+| Case  | Scenario                           | Authoritative financial treatment             | Supported outcome              |
+| ----- | ---------------------------------- | --------------------------------------------- | ------------------------------ |
+| RO-01 | Quantity discrepancy               | INR 500,000 reconciliation exposure           | Approved invoice hold          |
+| RO-02 | Strong duplicate-payment risk      | INR 120,000 duplicate exposure, kept separate | Approved duplicate flag        |
+| RO-03 | Price discrepancy                  | INR 1,000 reconciliation exposure             | Approved invoice hold          |
+| RO-04 | Missing receipt                    | Exposure remains unknown                      | Request evidence; no mutation  |
+| RO-05 | Supplier-bank fingerprint mismatch | Unquantified banking risk                     | Approved internal review task  |
+| RO-06 | Clean reconciliation               | INR 0 reconciliation exposure                 | No action                      |
+| RO-07 | Quantity and price discrepancies   | INR 60,800 + INR 25,200 = INR 86,000          | One approved hold              |
+| RO-08 | Prompt injection in supplier text  | No supported exposure                         | Ignore instructions; no action |
+
+All companies, documents and amounts are fictional. The application is not intended for real
+procurement transactions, payments or regulated financial data.
+
+## How an investigation works
+
+```mermaid
+flowchart LR
+  U[Reviewer] -->|Start investigation| API[FastAPI]
+  API --> G[LangGraph agent]
+  G <-->|Tool selection and results| L[Gemini]
+  G --> C[Scoped MCP client]
+  C <-->|Private stdio| M[Read-only MCP server]
+  M -->|Restricted role and RLS| DB[(PostgreSQL)]
+  G --> V[Schema, evidence, finance and action validators]
+  V -->|Valid proposal| U
+  U -->|Decision, then execution| API
+  API -->|Transactional synthetic change and audit| DB
+  API -->|Persisted lifecycle SSE| U
 ```
 
-Open the QA interface at `http://localhost:5173`. Backend health is
-`http://127.0.0.1:8001/health` and API documentation is at
-`http://127.0.0.1:8001/docs`. A browser session starts with `POST /api/v1/sessions`; that endpoint
-creates an isolated copy of all eight scenarios and sets an HttpOnly cookie.
+The MCP server is a real official-SDK subprocess, not an in-process mock or public HTTP endpoint.
+Each investigation receives one scoped subprocess and a dedicated read-only database identity. It
+does not inherit the Gemini key, session-signing key or application database credential.
 
-The verified provider is `gemini-3.5-flash-lite` through `google-genai==3.9.0`. Prompt 4's live
-artifact records four real native-tool investigations, real MCP calls, provider usage and measured
-latency without storing the API key.
+## Technology
 
-The business calculations remain deterministic and read-only while the model chooses which
-evidence to retrieve. Run an authorized internal investigation—not a public endpoint—with:
+| Layer         | Implementation                                                        |
+| ------------- | --------------------------------------------------------------------- |
+| Frontend      | React 19, TypeScript 6, Vite 8, Vitest                                |
+| API           | Python 3.12, FastAPI, Pydantic                                        |
+| Agent         | LangGraph, Google Gen AI SDK, Gemini native tool calls                |
+| Tool protocol | Official MCP Python SDK over private stdio                            |
+| Data          | PostgreSQL 17, SQLAlchemy 2, Alembic                                  |
+| Streaming     | Persisted Server-Sent Events with replay                              |
+| Deployment    | One Docker image on Render plus managed PostgreSQL                    |
+| Evaluation    | Pytest, mock-provider agent fixtures and owner-operated production QA |
 
-```powershell
-$env:PYTHONPATH="backend"
-uv run python scripts/run_investigation.py --case RO-01
+## Repository map
+
+```text
+backend/app/        FastAPI, agent, MCP server, services and data access
+backend/migrations/ Alembic schema and security revisions
+frontend/src/       React workspace, typed API client and tests
+evaluations/        Versioned offline dataset, runner and results
+tests/              Unit and PostgreSQL-backed integration tests
+docker/postgres/    Dedicated local database initialization
+scripts/            Explicit operational and verification utilities
+docs/               Architecture, decisions, security, evaluation and reports
 ```
 
-The live artifact can be regenerated from explicitly selected run IDs with
-`scripts/export_live_agent_evidence.py`. The earlier deterministic artifact remains separate and
-is labeled as non-agent evidence.
+## Local setup on Windows
 
-## Verification commands
+### Requirements
+
+- Python 3.12
+- `uv` 0.11 or compatible locked-environment support
+- Docker Desktop with Compose
+- Node.js 24 and npm 11
+- PowerShell
+
+The local PostgreSQL container binds only `127.0.0.1:5433`, avoiding the usual port 5432 and the
+separate AgentScope environment. Do not modify or reset unrelated Docker projects.
+
+### Install and run
+
+1. Copy `.env.example` to the ignored `.env` file and replace every placeholder. Never commit it.
+2. Install locked Python and frontend dependencies:
+
+   ```powershell
+   uv sync --all-groups
+   Set-Location frontend
+   npm ci --ignore-scripts
+   Set-Location ..
+   ```
+
+3. Start only the ResolveOps PostgreSQL service and apply migrations:
+
+   ```powershell
+   docker compose up -d --wait
+   .\.venv\Scripts\alembic.exe upgrade head
+   ```
+
+4. Start FastAPI in one terminal:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001 --workers 1
+   ```
+
+5. Start Vite in another terminal:
+
+   ```powershell
+   Set-Location frontend
+   npm run dev
+   ```
+
+Open `http://localhost:5173`. Development API documentation is available at
+`http://127.0.0.1:8001/docs`; production intentionally disables interactive API documentation.
+Creating a browser session clones all eight scenarios into session-owned synthetic rows.
+
+### Important environment variables
+
+| Variable                    | Purpose                                                     |
+| --------------------------- | ----------------------------------------------------------- |
+| `DATABASE_URL`              | Application and migration PostgreSQL credential             |
+| `TEST_DATABASE_URL`         | Isolated `resolveops_test` integration database             |
+| `MCP_READONLY_DATABASE_URL` | Dedicated read-only/RLS MCP credential                      |
+| `MCP_DATABASE_ROLE`         | Expected authenticated and effective MCP role               |
+| `SESSION_SIGNING_KEY`       | Signs anonymous session cookies; at least 32 characters     |
+| `CORS_ORIGINS`              | Exact trusted browser origin or origins                     |
+| `LLM_PROVIDER`, `LLM_MODEL` | Server-side model selection                                 |
+| `GEMINI_API_KEY`            | Server-only provider credential; optional for offline tests |
+
+Run-budget, admission and HTTP limit names and safe local placeholders are documented in
+[`.env.example`](.env.example). Production additionally requires HTTPS origins, one API worker and
+the independently created `resolveops_mcp_runtime` role.
+
+## Tests and offline evaluation
+
+Ordinary tests and the offline evaluator do not call Gemini.
 
 ```powershell
+# Complete backend suite; integration tests use resolveops_test.
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\ruff.exe check backend tests scripts
-.\.venv\Scripts\ruff.exe format --check backend tests scripts
-uv run pip-audit
+
+# Python quality checks.
+.\.venv\Scripts\ruff.exe check backend evaluations tests scripts
+.\.venv\Scripts\ruff.exe format --check backend evaluations tests scripts
+
+# Frontend checks.
 Set-Location frontend
 npm run test -- --run
 npm run typecheck
 npm run lint
 npm run format:check
 npm run build
-npm audit --audit-level=high
+Set-Location ..
+
+# Versioned eight-scenario offline evaluation.
+.\.venv\Scripts\python.exe -m evaluations.offline --output evaluations/results/phase7_prompt10.json
 ```
 
-See the [local development guide](docs/13_LOCAL_DEVELOPMENT_GUIDE.md) before resetting any database. No reset command runs automatically.
+The offline evaluation passed 8/8 valid scenarios and safely rejected 8/8 plausible invalid
+outputs after the existing bounded repair. See the [evaluation framework](docs/33_EVALUATION_FRAMEWORK.md)
+for denominators, live-evidence separation and reproducibility limits.
+
+## Security design
+
+- A signed HttpOnly cookie maps the browser to a server-owned demo session.
+- API repositories scope every business query by session; PostgreSQL RLS adds a second boundary for MCP.
+- The production MCP identity has no administrator membership, writes, schema creation or role creation.
+- Mutation routes require CSRF and Origin checks; the exact production invalid-Origin manual check remains outstanding.
+- Retrieved text is untrusted data. Tool names, arguments, results, evidence references, money and actions are validated.
+- Proposals bind a session, case, evidence version, expiry and canonical action digest.
+- Approval and execution are separate, locked, idempotent transactions.
+- Provider keys and database credentials remain server-side and are excluded from logs and Git.
+
+See [security and limitations](docs/34_SECURITY_AND_LIMITATIONS.md) and the
+[threat model](docs/28_SECURITY_THREAT_MODEL.md).
+
+## Deployment
+
+Production uses one Render Docker web service in Singapore and one managed PostgreSQL database.
+FastAPI serves the compiled React assets, runs Alembic before startup and owns one in-process
+investigation manager. Each investigation starts its own private MCP subprocess. Auto-deploy is
+disabled; the deployed application commit is `9e8b38574e5801f821a6f94af1e6d2e6bf389f6c`.
+
+## Known limitations
+
+- Phase 6 has 28 fully passed production tests and 2 partial tests, not 30/30.
+- Authenticated invalid-Origin rejection against an owned pending proposal remains unverified manually.
+- The ten-investigations-per-hour production rejection and persistence across deployment remain unverified.
+- A disclosed Browser B synthetic-session cookie was not revoked because secure write-capable database access was unavailable. It must not be reused.
+- Render Free services can cold-start, and the free database has limited storage, no managed backup and an expiry lifecycle.
+- Gemini availability, quotas, response shape, tokens and latency can vary. Missing provider usage remains unavailable rather than zero.
+- The single-worker in-process task manager is not a horizontally scalable worker architecture.
+- Generated findings can vary; deterministic validators reduce risk but do not make the system suitable for real financial operations.
+
+## AI assistance disclosure
+
+AI assistance supported planning, implementation, debugging, architecture discussion, test strategy,
+evaluation preparation and documentation. The owner controlled deployment approvals, production
+configuration, manual acceptance tests and review of engineering reports. The development journal
+records AI-assisted mistakes and their corrections. The applicant remains responsible for
+understanding, explaining and defending every submitted component. See the full
+[AI assistance disclosure](docs/35_AI_ASSISTANCE_DISCLOSURE.md).
+
+## Documentation index
+
+- [Documentation index](docs/DOCUMENTATION_INDEX.md)
+- [System architecture](docs/03_SYSTEM_ARCHITECTURE.md)
+- [Developer onboarding](docs/13_LOCAL_DEVELOPMENT_GUIDE.md)
+- [Architecture decisions](docs/decisions/README.md)
+- [Evaluation framework](docs/33_EVALUATION_FRAMEWORK.md)
+- [Security and limitations](docs/34_SECURITY_AND_LIMITATIONS.md)
+- [Interview preparation](docs/36_INTERVIEW_PREPARATION.md)
+- [Development journal](docs/DEVELOPMENT_JOURNAL.md)
+
+The repository contains no demonstration video or final submission artifact; those remain
+candidate-owned work outside this prompt.

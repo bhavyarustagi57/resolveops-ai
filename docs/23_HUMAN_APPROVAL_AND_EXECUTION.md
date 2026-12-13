@@ -25,7 +25,7 @@ Only three established synthetic actions are executable:
 - `FLAG_DUPLICATE` changes the invoice to `FLAGGED_DUPLICATE` and case to `ACTION_EXECUTED`.
 - `CREATE_REVIEW_TASK` changes the case to `REVIEW_REQUIRED`.
 
-`POST /api/v1/proposals/{proposal_id}/execute` locks the proposal, case, and invoice; revalidates
+`POST /api/v1/proposals/{proposal_id}/execution` locks the proposal, case, and invoice; revalidates
 authorization, approval, digest, expiry, evidence version, and cancellation; performs the business
 change; and writes its before/after audit event in the same database transaction. An exception
 rolls the transaction back. Repeating a completed execution returns the recorded result without a
@@ -37,10 +37,9 @@ changes bank details, or contacts a supplier.
 
 ## Decision routes
 
-| Method and route | Result |
-| --- | --- |
-| `GET /api/v1/investigations/{run_id}/proposal` | Exact persisted proposal |
-| `POST /api/v1/proposals/{proposal_id}/decisions` | Persistent approve/reject decision |
-| `POST /api/v1/proposals/{proposal_id}/execute` | Approved deterministic transaction |
-| `GET /api/v1/cases/{case_id}/audit-events` | Persistent human/system audit trail |
-
+| Method and route                                 | Result                              |
+| ------------------------------------------------ | ----------------------------------- |
+| `GET /api/v1/investigations/{run_id}/proposal`   | Exact persisted proposal            |
+| `POST /api/v1/proposals/{proposal_id}/decisions` | Persistent approve/reject decision  |
+| `POST /api/v1/proposals/{proposal_id}/execution` | Approved deterministic transaction  |
+| `GET /api/v1/cases/{case_id}/audit-events`       | Persistent human/system audit trail |

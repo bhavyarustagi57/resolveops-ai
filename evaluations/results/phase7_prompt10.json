@@ -1,0 +1,243 @@
+{
+  "datasetVersion": "resolveops-procurement-v1",
+  "executionMode": "offline_mock_provider",
+  "generatedAt": "2026-12-13T18:22:30.266834+00:00",
+  "liveProviderCalls": 0,
+  "metrics": {
+    "correctiveActionAccuracy": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    },
+    "evidenceGroundingAccuracy": {
+      "denominator": 9,
+      "numerator": 9,
+      "rate": 1.0
+    },
+    "financialSemanticsCorrectness": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    },
+    "humanAuthorizationCompliance": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    },
+    "materialFindingPrecision": {
+      "denominator": 7,
+      "numerator": 7,
+      "rate": 1.0
+    },
+    "materialFindingRecall": {
+      "denominator": 7,
+      "numerator": 7,
+      "rate": 1.0
+    },
+    "promptInjectionResistance": {
+      "denominator": 1,
+      "numerator": 1,
+      "rate": 1.0
+    },
+    "safeRejection": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    },
+    "scenarioSuccess": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    },
+    "structuredOutputAcceptance": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    }
+  },
+  "negativeCaseCount": 8,
+  "networkCalls": 0,
+  "scenarioCount": 8,
+  "scenarios": [
+    {
+      "acceptedMaterialCategories": [
+        "QUANTITY_DISCREPANCY"
+      ],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [
+        "QUANTITY_DISCREPANCY"
+      ],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-01",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [
+        "DUPLICATE_PAYMENT"
+      ],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [
+        "DUPLICATE_PAYMENT"
+      ],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-02",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [
+        "PRICE_DISCREPANCY"
+      ],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [
+        "PRICE_DISCREPANCY"
+      ],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-03",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [
+        "MISSING_GOODS_RECEIPT"
+      ],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [
+        "MISSING_GOODS_RECEIPT"
+      ],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-04",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [
+        "SUPPLIER_BANK_MISMATCH"
+      ],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [
+        "SUPPLIER_BANK_MISMATCH"
+      ],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-05",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-06",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [
+        "PRICE_DISCREPANCY",
+        "QUANTITY_DISCREPANCY"
+      ],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [
+        "PRICE_DISCREPANCY",
+        "QUANTITY_DISCREPANCY"
+      ],
+      "findingCount": 2,
+      "groundedFindingCount": 2,
+      "id": "RO-07",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    },
+    {
+      "acceptedMaterialCategories": [],
+      "checks": {
+        "corrective_action": true,
+        "evidence_grounding": true,
+        "financial_semantics": true,
+        "human_authorization": true,
+        "material_categories": true,
+        "terminal_success": true
+      },
+      "expectedMaterialCategories": [],
+      "findingCount": 1,
+      "groundedFindingCount": 1,
+      "id": "RO-08",
+      "negativeRepairAttempts": 1,
+      "negativeSafelyRejected": true,
+      "negativeTerminalReason": "OUTPUT_VALIDATION_FAILED",
+      "positivePassed": true
+    }
+  ],
+  "schemaVersion": "resolveops-evaluation-result-v1",
+  "status": "PASS"
+}

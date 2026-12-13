@@ -8,19 +8,29 @@ The local API is served at `http://127.0.0.1:8001`. Interactive OpenAPI document
 
 ## Endpoints
 
-| Method and path | Authentication | Result |
-| --- | --- | --- |
-| `GET /health` | No | Process health |
-| `GET /ready` | No | Actual `SELECT 1` database readiness |
-| `POST /api/v1/sessions` | No | Create isolated session, seed eight cases, set cookie |
-| `GET /api/v1/dashboard` | Cookie | Case counts and latest validated reconciliation-component exposure |
-| `GET /api/v1/cases` | Cookie | Paginated case summaries |
-| `GET /api/v1/cases/{caseId}` | Cookie | Session-scoped case detail |
-| `GET /api/v1/cases/{caseId}/invoice` | Cookie | Invoice and lines |
-| `GET /api/v1/cases/{caseId}/purchase-order` | Cookie | Related order and lines |
-| `GET /api/v1/cases/{caseId}/goods-receipts` | Cookie | Zero or more receipts and quantities |
-| `GET /api/v1/cases/{caseId}/payments` | Cookie | Relevant historical payment evidence |
-| `GET /api/v1/cases/{caseId}/supplier` | Cookie | Supplier name, masked bank fingerprint, and explicitly untrusted note |
+| Method and path                                    | Authentication           | Result                                                                |
+| -------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| `GET /health`                                      | No                       | Process health                                                        |
+| `GET /ready`                                       | No                       | Actual `SELECT 1` database readiness                                  |
+| `POST /api/v1/sessions`                            | No                       | Create isolated session, seed eight cases, set cookie                 |
+| `GET /api/v1/dashboard`                            | Cookie                   | Case counts and latest validated reconciliation-component exposure    |
+| `GET /api/v1/cases`                                | Cookie                   | Paginated case summaries                                              |
+| `GET /api/v1/cases/{caseId}`                       | Cookie                   | Session-scoped case detail                                            |
+| `GET /api/v1/cases/{caseId}/invoice`               | Cookie                   | Invoice and lines                                                     |
+| `GET /api/v1/cases/{caseId}/purchase-order`        | Cookie                   | Related order and lines                                               |
+| `GET /api/v1/cases/{caseId}/goods-receipts`        | Cookie                   | Zero or more receipts and quantities                                  |
+| `GET /api/v1/cases/{caseId}/payments`              | Cookie                   | Relevant historical payment evidence                                  |
+| `GET /api/v1/cases/{caseId}/supplier`              | Cookie                   | Supplier name, masked bank fingerprint, and explicitly untrusted note |
+| `POST /api/v1/cases/{caseId}/investigations`       | Cookie + mutation guards | Queue one investigation                                               |
+| `GET /api/v1/cases/{caseId}/investigations`        | Cookie                   | Persistent attempt history                                            |
+| `GET /api/v1/investigations/{runId}`               | Cookie                   | Run state, metrics and proposal summary                               |
+| `GET /api/v1/investigations/{runId}/events`        | Cookie                   | Numbered SSE replay and live tail                                     |
+| `POST /api/v1/investigations/{runId}/cancellation` | Cookie + mutation guards | Request cancellation                                                  |
+| `GET /api/v1/investigations/{runId}/findings`      | Cookie                   | Validated findings only                                               |
+| `GET /api/v1/investigations/{runId}/proposal`      | Cookie                   | Exact persisted proposal, if any                                      |
+| `POST /api/v1/proposals/{proposalId}/decisions`    | Cookie + mutation guards | Approve or reject exact digest                                        |
+| `POST /api/v1/proposals/{proposalId}/execution`    | Cookie + mutation guards | Execute approved synthetic action                                     |
+| `GET /api/v1/cases/{caseId}/audit-events`          | Cookie                   | Session-scoped audit history                                          |
 
 `GET /api/v1/cases` accepts `page` (minimum 1), `pageSize` (1–100), `search` (maximum 80 characters), and `status` (maximum 24 characters). Results are ordered by stable case label. Decimal money, prices, and quantities serialize as strings to preserve exact values.
 

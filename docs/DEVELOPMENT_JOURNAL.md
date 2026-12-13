@@ -112,6 +112,7 @@
   Python compilation, Ruff, TypeScript, ESLint, Prettier, Vite build, npm audit and pip-audit.
   `pip-audit` again explicitly skipped the non-PyPI local JSON compatibility package. The Gemini
   key scan found zero occurrences outside the ignored `.env`; no secret value was printed.
+
 ## 12 December 2026 — Phase 4 Part 1, Prompt 6
 
 - Reconciled the owner's 30 manual checks with the original 30-case checklist instead of treating
@@ -293,3 +294,80 @@
   No cookie value is recorded here. Targeted revocation has not been verified, the cookie must not be
   reused, and this journal does not claim that the session was revoked.
 
+## 13 December 2026 — Phase 6 owner QA closeout
+
+- Owner-operated production QA finished with 28/30 tests fully passed. Test 28 and Test 30 remain
+  PARTIAL; they are not counted as passes and Phase 6 is not recorded as 30/30 complete.
+- Test 28 production evidence verifies missing-CSRF rejection twice. Authenticated invalid-Origin
+  rejection and unchanged pending-proposal/action-digest/invoice/audit state remain unverified.
+  Firefox could not edit `Origin`; the first PowerShell 5.1 attempt misparsed `finally` at
+  `locate_ro02`; the standalone PowerShell attempt ended there with sanitized
+  `NETWORK_REQUEST_FAILED`; and the Python standard-library preflight timed out during fresh-session
+  creation. Every failed helper attempt started zero investigations, so none consumed Gemini usage.
+- Test 30 production evidence verifies service recovery, persistence of investigations and audit
+  records, all eight cases and consistent financial totals across cancellation/deployment activity.
+  The per-session eleventh-start HTTP 429 and persistence of that quota across deployment remain
+  unverified.
+- Automated evidence remains separate: 197 backend plus 40 frontend tests passed (237/237), and all
+  F09–F13 production retests passed. Existing tests cover missing CSRF and adjacent 429 boundaries,
+  but do not directly establish invalid-Origin proposal integrity or the hourly investigation quota
+  surviving a production deployment.
+- The disclosed Browser B session remains unrevoked. Targeted invalidation was blocked because
+  secure production database access was unavailable after removal of the external allowlist; the
+  database boundary was not weakened. The session cookie must not be reused, and historical records
+  remain intact.
+- AI-assisted manual-verification correction. Browser and two PowerShell approaches were unsuitable
+  for the strict Origin check. A standard-library Python helper was prepared with in-memory cookies,
+  sanitized output, a zero-investigation preflight and a one-investigation run mode, but its first
+  production preflight timed out before session creation. It remains uncommitted and unproven in
+  production; retain it for revision rather than publishing or treating it as test evidence.
+- Phase 6 formal acceptance remains NO-GO on the two outstanding production boundaries. Phase 7
+  Prompt 10 is conditionally ready for evidence/documentation work only if it carries these partial
+  results and the security observation without claiming Phase 6 completion. No Prompt 10 work was
+  started by this closeout.
+
+## 13 December 2026 — Phase 7, Prompt 10
+
+- Consolidated the eight synthetic procurement scenarios into versioned evaluation dataset
+  `resolveops-procurement-v1`. Ground truth traces to seed records and deterministic reconciliation,
+  not production prompts or hardcoded agent behavior.
+- Added a zero-network offline evaluator using the production agent and validators with an in-memory
+  mock provider/MCP boundary. Eight supported outputs passed and eight plausible unsupported outputs
+  failed closed after the existing single repair. Explicit denominators distinguish contract
+  precision/recall, financial semantics, evidence, action, authorization and safe rejection.
+- AI-assisted evaluation correction. The first focused quality gate found one Ruff Yoda-condition
+  violation and one formatting difference in the new evaluator test/code. Both were corrected before
+  recording results; the initial test logic itself passed 10/10.
+- Focused Prompt 10 verification passed 52/52 evaluator, material-category, material-coverage,
+  typed-financial and finalization tests. Ruff lint and format checks passed. The previously completed
+  237/237 full backend/frontend regression remains separate and was not unnecessarily rerun because
+  production application code did not change.
+- Separated deterministic, mock-provider, retained live-Gemini and owner production evidence. The
+  four comparable live traces average 16,037.75 reported tokens and 7,885.75 ms model latency, but
+  the incomplete attempt population does not support a live accuracy, repeatability or cost claim.
+- Mapped R01–R18 and the security/reliability controls to actual evidence. Phase 6 remains 28 fully
+  passed and 2 partial: authenticated invalid-Origin proposal integrity and hourly quota persistence
+  across deployment are outstanding. The disclosed Browser B session remains unrevoked.
+- No live Gemini call, production access/mutation, deployment, production application change,
+  AgentScope action, owner manual test, commit or push occurred. Prompt 11 was not started.
+
+## 14 December 2026 — Phase 7, Prompt 11
+
+- Rewrote the README and onboarding path around the current deployed application, actual `/api/v1`
+  routes, private MCP/runtime-role boundary, versioned evaluation and explicit Phase 6 limitations.
+- Documentation-drift correction. The README still described deployment as pending; the system
+  architecture used obsolete pre-versioned run/cancel/decision routes; streaming and approval docs
+  used `/stop` and `/execute`; and the cloud guide still described the service as suspended before
+  the hardened replacement. Current-state docs now match the implementation and deployment while
+  historical phase reports remain unchanged.
+- Added three accepted ADRs covering the platform/data stack, agent/evidence/security boundary and
+  interaction/delivery/reliability/evaluation decisions. Alternatives are described as considered,
+  not falsely benchmarked.
+- Added a security and limitations register, AI assistance disclosure, concise documentation index
+  and 50-question interview guide with 30-second, 90-second and five-minute explanations plus an
+  exact RO-07 walkthrough.
+- Preserved evidence boundaries: prior full regression 237/237; Prompt 10 focused selection 52/52;
+  mock-provider evaluation 8 valid/8 safely rejected; owner production QA 28 fully passed/2 partial.
+  The Browser B session remains unrevoked and the unsuccessful Test 28 helper remains uncommitted.
+- No production source/configuration/database change, Gemini call, owner manual test, Docker rebuild,
+  deployment, commit, push, AgentScope action or Prompt 12 work occurred.

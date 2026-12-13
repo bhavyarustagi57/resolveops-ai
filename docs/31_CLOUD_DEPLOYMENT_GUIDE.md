@@ -1,7 +1,8 @@
 # Cloud deployment guide
 
-Status: initial deployment observed; public web service suspended pending restricted MCP-role
-correction and verification.
+Status: hardened replacement service live at
+`https://resolveops-ai-hardened-f9572ae.onrender.com`; original service suspended. The deployed
+commit is `9e8b38574e5801f821a6f94af1e6d2e6bf389f6c`, and auto-deploy remains disabled.
 
 ## Architecture and current cost choice
 
@@ -44,34 +45,34 @@ access should be disabled after setup unless a specific owner-approved recovery 
 
 ## Production environment variables
 
-| Variable | Purpose | Required | Secret | Safe value/instruction |
-| --- | --- | --- | --- | --- |
-| `APP_ENV` | Enables production validation, secure cookies and HSTS | Yes | No | `production` |
-| `DATABASE_URL` | Application/migration PostgreSQL credential | Yes | Yes | Initial same-region internal Render URL; enter in Render only |
-| `MCP_READONLY_DATABASE_URL` | Dedicated RLS/read-only MCP credential | Yes | Yes | Internal URL for SQL-created username `resolveops_mcp_runtime`; same database; no identity-changing query parameters |
-| `MCP_DATABASE_ROLE` | Expected authenticated and effective MCP identity | Yes | No | `resolveops_mcp_runtime` |
-| `SESSION_SIGNING_KEY` | Signs anonymous session cookies | Yes | Yes | New cryptographic random value of at least 32 bytes; stable across restarts |
-| `CORS_ORIGINS` | Trusted browser origin and mutation-origin allowlist | Yes | No | Exact deployed HTTPS origin; no wildcard or localhost |
-| `LLM_PROVIDER` | Provider selection | Yes | No | `gemini` |
-| `LLM_MODEL` | Owner-verified Gemini model identifier | Yes | No | Existing verified model unless the owner authorizes a change |
-| `GEMINI_API_KEY` | Backend provider credential | Yes | Yes | Enter directly in Render; never expose to frontend/build arguments |
-| `API_WORKERS` | Enforces in-process task ownership | Yes | No | `1` |
-| `TRUSTED_PROXY_IPS` | Uvicorn proxy-hop trust | Yes | No | `*` only on Render, whose load balancer is the sole path to the internal port; client IP is not used for authorization or limits |
-| `PORT` | Render-assigned listening port | Platform | No | Supplied by Render; do not override unless required |
-| `SESSION_MAX_AGE_SECONDS` | Cookie/database session lifetime | Optional | No | `86400` |
-| `MAX_ACTIVE_DEMO_SESSIONS` | Active session capacity | Optional | No | `100` |
-| `SESSION_CREATION_LIMIT` | Global session creations per window | Optional | No | `20` |
-| `SESSION_CREATION_WINDOW_SECONDS` | Session window | Optional | No | `60` |
-| `MAX_ACTIVE_INVESTIGATIONS` | Shared concurrent investigations | Optional | No | `2` |
-| `SESSION_INVESTIGATION_LIMIT` | Investigations per session/window | Optional | No | `10` |
-| `INVESTIGATION_WINDOW_SECONDS` | Investigation quota window | Optional | No | `3600` |
-| `RUN_MAX_MODEL_CALLS` | Logical model-call budget | Optional | No | `10` |
-| `RUN_MAX_TOOL_CALLS` | MCP tool-call budget | Optional | No | `12` |
-| `RUN_MAX_REPORTED_TOKENS` | Reported-token termination budget | Optional | No | `24000`; do not increase without authorization |
-| `MODEL_MAX_OUTPUT_TOKENS` | Per-call output bound | Optional | No | `1600` |
-| `RUN_TIMEOUT_SECONDS` | Investigation deadline | Optional | No | `120` |
-| `MAX_REQUEST_BODY_BYTES` | HTTP body cap | Optional | No | `65536` |
-| `SSE_MAX_CONNECTION_SECONDS` | SSE connection cap | Optional | No | `180` |
+| Variable                          | Purpose                                                | Required | Secret | Safe value/instruction                                                                                                           |
+| --------------------------------- | ------------------------------------------------------ | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                         | Enables production validation, secure cookies and HSTS | Yes      | No     | `production`                                                                                                                     |
+| `DATABASE_URL`                    | Application/migration PostgreSQL credential            | Yes      | Yes    | Initial same-region internal Render URL; enter in Render only                                                                    |
+| `MCP_READONLY_DATABASE_URL`       | Dedicated RLS/read-only MCP credential                 | Yes      | Yes    | Internal URL for SQL-created username `resolveops_mcp_runtime`; same database; no identity-changing query parameters             |
+| `MCP_DATABASE_ROLE`               | Expected authenticated and effective MCP identity      | Yes      | No     | `resolveops_mcp_runtime`                                                                                                         |
+| `SESSION_SIGNING_KEY`             | Signs anonymous session cookies                        | Yes      | Yes    | New cryptographic random value of at least 32 bytes; stable across restarts                                                      |
+| `CORS_ORIGINS`                    | Trusted browser origin and mutation-origin allowlist   | Yes      | No     | Exact deployed HTTPS origin; no wildcard or localhost                                                                            |
+| `LLM_PROVIDER`                    | Provider selection                                     | Yes      | No     | `gemini`                                                                                                                         |
+| `LLM_MODEL`                       | Owner-verified Gemini model identifier                 | Yes      | No     | Existing verified model unless the owner authorizes a change                                                                     |
+| `GEMINI_API_KEY`                  | Backend provider credential                            | Yes      | Yes    | Enter directly in Render; never expose to frontend/build arguments                                                               |
+| `API_WORKERS`                     | Enforces in-process task ownership                     | Yes      | No     | `1`                                                                                                                              |
+| `TRUSTED_PROXY_IPS`               | Uvicorn proxy-hop trust                                | Yes      | No     | `*` only on Render, whose load balancer is the sole path to the internal port; client IP is not used for authorization or limits |
+| `PORT`                            | Render-assigned listening port                         | Platform | No     | Supplied by Render; do not override unless required                                                                              |
+| `SESSION_MAX_AGE_SECONDS`         | Cookie/database session lifetime                       | Optional | No     | `86400`                                                                                                                          |
+| `MAX_ACTIVE_DEMO_SESSIONS`        | Active session capacity                                | Optional | No     | `100`                                                                                                                            |
+| `SESSION_CREATION_LIMIT`          | Global session creations per window                    | Optional | No     | `20`                                                                                                                             |
+| `SESSION_CREATION_WINDOW_SECONDS` | Session window                                         | Optional | No     | `60`                                                                                                                             |
+| `MAX_ACTIVE_INVESTIGATIONS`       | Shared concurrent investigations                       | Optional | No     | `2`                                                                                                                              |
+| `SESSION_INVESTIGATION_LIMIT`     | Investigations per session/window                      | Optional | No     | `10`                                                                                                                             |
+| `INVESTIGATION_WINDOW_SECONDS`    | Investigation quota window                             | Optional | No     | `3600`                                                                                                                           |
+| `RUN_MAX_MODEL_CALLS`             | Logical model-call budget                              | Optional | No     | `10`                                                                                                                             |
+| `RUN_MAX_TOOL_CALLS`              | MCP tool-call budget                                   | Optional | No     | `12`                                                                                                                             |
+| `RUN_MAX_REPORTED_TOKENS`         | Reported-token termination budget                      | Optional | No     | `24000`; do not increase without authorization                                                                                   |
+| `MODEL_MAX_OUTPUT_TOKENS`         | Per-call output bound                                  | Optional | No     | `1600`                                                                                                                           |
+| `RUN_TIMEOUT_SECONDS`             | Investigation deadline                                 | Optional | No     | `120`                                                                                                                            |
+| `MAX_REQUEST_BODY_BYTES`          | HTTP body cap                                          | Optional | No     | `65536`                                                                                                                          |
+| `SSE_MAX_CONNECTION_SECONDS`      | SSE connection cap                                     | Optional | No     | `180`                                                                                                                            |
 
 `TEST_DATABASE_URL`, `POSTGRES_*`, `MCP_DB_*`, `API_HOST`, `API_PORT` and `OPENAI_API_KEY` are not
 needed by the Render web service. Application-level limits are not guaranteed Gemini billing caps.
@@ -82,8 +83,9 @@ Record the actual repository URL, commit SHA, Render service URL, database migra
 resource creation time only after observing them. Production must first pass
 `scripts/verify_production_database_security.py` as the runtime role, then show frontend assets, `/health`,
 database-backed `/ready`, 401 for an unauthenticated protected API, secure cookie flags and security
-headers. SSE proxy behavior remains NOT VERIFIED until the owner performs manual QA. Never start an
-investigation during engineering smoke checks.
+headers. Owner manual QA subsequently observed production investigation SSE and persistence. This
+does not complete Test 28's authenticated invalid-Origin check or Test 30's hourly quota persistence
+check. Never start an investigation during engineering smoke checks.
 
 ## Restricted-role bootstrap and rollback gate
 

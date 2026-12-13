@@ -40,14 +40,17 @@ summaries using identical fixtures, financial validators and live owner-authoriz
 
 ## Operational limits
 
-| Setting | Default | Coordination |
-| --- | ---: | --- |
-| `MAX_ACTIVE_DEMO_SESSIONS` | 100 | PostgreSQL count + advisory transaction lock |
-| `SESSION_CREATION_LIMIT` / window | 20 / 60 s | PostgreSQL timestamp count + lock |
-| `MAX_ACTIVE_INVESTIGATIONS` | 2 | PostgreSQL run state + lock |
-| `SESSION_INVESTIGATION_LIMIT` / window | 10 / 3600 s | PostgreSQL timestamp count + lock |
-| `MAX_REQUEST_BODY_BYTES` | 65,536 | ASGI body-limit middleware |
-| `SSE_MAX_CONNECTION_SECONDS` | 180 | Per-connection monotonic deadline |
+| Setting                                |     Default | Coordination                                 |
+| -------------------------------------- | ----------: | -------------------------------------------- |
+| `MAX_ACTIVE_DEMO_SESSIONS`             |         100 | PostgreSQL count + advisory transaction lock |
+| `SESSION_CREATION_LIMIT` / window      |   20 / 60 s | PostgreSQL timestamp count + lock            |
+| `MAX_ACTIVE_INVESTIGATIONS`            |           2 | PostgreSQL run state + lock                  |
+| `SESSION_INVESTIGATION_LIMIT` / window | 10 / 3600 s | PostgreSQL timestamp count + lock            |
+| `MAX_REQUEST_BODY_BYTES`               |      65,536 | ASGI body-limit middleware                   |
+| `SSE_MAX_CONNECTION_SECONDS`           |         180 | Per-connection monotonic deadline            |
 
-Limits return structured HTTP 429 errors where applicable and survive application restart. They
-are demonstration defaults, not a guaranteed model-spend ceiling.
+Limits return structured HTTP 429 errors where applicable. Their counts and locks are stored in
+PostgreSQL rather than process memory, so the design persists admission state across application
+restart. The owner has not yet completed the production eleventh-start and across-deployment quota
+check, so production persistence remains NOT EVALUATED. These are demonstration defaults, not a
+guaranteed model-spend ceiling.
