@@ -32,6 +32,12 @@ MATERIAL_FINDING_CATEGORIES: dict[str, frozenset[str]] = {
     ),
 }
 
+UNQUANTIFIED_MATERIAL_FINDING_KINDS = (
+    "MISSING_RECEIPT",
+    "INSUFFICIENT_RECONCILIATION_EVIDENCE",
+    "SUPPLIER_BANK_MISMATCH",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class MaterialFindingRequirement:
@@ -206,11 +212,7 @@ def _validate_typed_financial_claims(
 
     used: set[tuple[str, Decimal, str]] = set()
     quantified_findings: list[tuple[str, Decimal, str]] = []
-    unquantified = {
-        "MISSING_RECEIPT",
-        "INSUFFICIENT_RECONCILIATION_EVIDENCE",
-        "SUPPLIER_BANK_MISMATCH",
-    }
+    unquantified = set(UNQUANTIFIED_MATERIAL_FINDING_KINDS)
     for finding in output.findings:
         kind = category_kinds.get(finding.category)
         if finding.financial_exposure is None:

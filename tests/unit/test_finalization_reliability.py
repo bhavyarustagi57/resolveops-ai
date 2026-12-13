@@ -4,13 +4,42 @@ from uuid import uuid4
 import pytest
 from app.agent.contracts import InvestigationOutput
 from app.agent.provider import ModelTurn, ModelUsage, ToolCallRequest, ToolResponse
-from app.agent.runtime import InvestigationAgent, build_finalization_context
+from app.agent.runtime import (
+    InvestigationAgent,
+    build_finalization_context,
+)
+from app.agent.validation_feedback import bounded_repair_instruction, sanitized_validation_failure
 from app.tools.context import ToolContext
 
 EVIDENCE = {
     "record_type": "invoice",
     "record_id": "00000000-0000-0000-0000-000000000101",
     "field_path": "invoice_number",
+    "case_evidence_version": 1,
+    "policy_version": None,
+}
+
+BANK_EVIDENCE = [
+    {
+        "record_type": "supplier",
+        "record_id": "00000000-0000-0000-0000-000000000201",
+        "field_path": "bank_fingerprint_masked",
+        "case_evidence_version": 1,
+        "policy_version": None,
+    },
+    {
+        "record_type": "invoice",
+        "record_id": "00000000-0000-0000-0000-000000000202",
+        "field_path": "bank_fingerprint_masked",
+        "case_evidence_version": 1,
+        "policy_version": None,
+    },
+]
+
+RECONCILIATION_EVIDENCE = {
+    "record_type": "invoice_item",
+    "record_id": "00000000-0000-0000-0000-000000000203",
+    "field_path": "quantities_and_price",
     "case_evidence_version": 1,
     "policy_version": None,
 }
@@ -196,6 +225,111 @@ class CombinedExposureMCP:
         }
 
 
+class BankMismatchMCP:
+    def catalog(self) -> list[dict]:
+        return []
+
+    async def call(self, name: str, arguments: dict) -> dict:
+        if name == "reconcile_invoice":
+            return {
+                "status": "SUCCESS",
+                "data": {
+                    "currency": "INR",
+                    "is_complete": True,
+                    "potential_exposure": "0.00",
+                    "lines": [
+                        {
+                            "quantity_exposure": "0.00",
+                            "price_exposure": "0.00",
+                            "potential_exposure": "0.00",
+                            "unknown_fields": [],
+                        }
+                    ],
+                    "unknown_fields": [],
+                },
+                "evidence_refs": [RECONCILIATION_EVIDENCE],
+                "error": None,
+            }
+        assert name == "compare_supplier_bank"
+        return {
+            "status": "SUCCESS",
+            "data": {
+                "comparison_status": "MISMATCH",
+                "requires_independent_verification": True,
+            },
+            "evidence_refs": BANK_EVIDENCE,
+            "error": None,
+        }
+
+
+def _bank_mismatch_output(*, quantified: bool) -> str:
+    return json.dumps(
+        {
+            "status": "COMPLETED",
+            "summary": "The supplier and invoice bank fingerprints differ.",
+            "discrepancy_categories": ["SUPPLIER_BANK_MISMATCH"],
+            "findings": [
+                {
+                    "category": "SUPPLIER_BANK_MISMATCH",
+                    "severity": "HIGH",
+                    "summary": "Independent verification is required before further action.",
+                    "evidence_refs": BANK_EVIDENCE,
+                    "financial_exposure": "100000.00" if quantified else None,
+                    "currency": "INR" if quantified else None,
+                }
+            ],
+            "financial_exposure": "0.00",
+            "currency": "INR",
+            "missing_information": [],
+            "policy_references": [],
+            "recommended_action": "CREATE_REVIEW_TASK",
+            "human_approval_required": True,
+            "limitations": ["Banking risk is not quantified by reconciliation evidence."],
+        }
+    )
+
+
+class BankMismatchRepairProvider:
+    model_id = "test-model"
+
+    def __init__(self, repaired_output: str) -> None:
+        self.calls = []
+        self.final_outputs = [_bank_mismatch_output(quantified=True), repaired_output]
+
+    def start(self, prompt: str, catalog: list[dict]) -> None:
+        return None
+
+    async def generate(
+        self,
+        tool_responses: list[ToolResponse],
+        *,
+        force_final: bool = False,
+        correction: str | None = None,
+        finalization_context=None,
+        **_kwargs,
+    ) -> ModelTurn:
+        self.calls.append(
+            {
+                "force_final": force_final,
+                "correction": correction,
+                "context": finalization_context,
+            }
+        )
+        if len(self.calls) == 1:
+            return ModelTurn(
+                tool_calls=[
+                    ToolCallRequest("one", "one", "reconcile_invoice", {}),
+                    ToolCallRequest("two", "two", "compare_supplier_bank", {}),
+                ]
+            )
+        if len(self.calls) == 2:
+            return ModelTurn(final_text="evidence gathering complete")
+        return ModelTurn(final_text=self.final_outputs.pop(0), constrained=True)
+
+    async def close(self) -> None:
+        return None
+
+
 def _invalid_combined_financial_output() -> str:
     return json.dumps(
         {
@@ -326,6 +460,56 @@ async def test_invalid_typed_financial_claim_uses_one_repair_then_fails_safely()
     assert result["model_calls"] == 4
     assert provider.calls[3]["force_final"] is True
     assert provider.calls[3]["correction"] is not None
+
+
+@pytest.mark.anyio
+async def test_quantified_bank_mismatch_is_repaired_with_evidence_backed_review_task() -> None:
+    provider = BankMismatchRepairProvider(_bank_mismatch_output(quantified=False))
+
+    result = await InvestigationAgent(provider, BankMismatchMCP()).run(_context(), "test")
+
+    assert result["terminal_status"] == "SUCCEEDED"
+    assert result["repair_attempts"] == 1
+    assert result["model_calls"] == 4
+    assert "ValueError" in provider.calls[3]["correction"]
+    assert (
+        "unquantified finding cannot claim financial exposure: SUPPLIER_BANK_MISMATCH"
+        in provider.calls[3]["correction"]
+    )
+    output = result["output"]
+    assert output is not None
+    assert output.findings[0].financial_exposure is None
+    assert output.findings[0].currency is None
+    assert [
+        item.model_dump(mode="json") for item in output.findings[0].evidence_refs
+    ] == BANK_EVIDENCE
+    assert output.recommended_action.value == "CREATE_REVIEW_TASK"
+    assert output.human_approval_required is True
+
+
+@pytest.mark.anyio
+async def test_repeated_quantified_bank_mismatch_fails_after_single_bounded_repair() -> None:
+    provider = BankMismatchRepairProvider(_bank_mismatch_output(quantified=True))
+
+    result = await InvestigationAgent(provider, BankMismatchMCP()).run(_context(), "test")
+
+    assert result["terminal_status"] == "FAILED"
+    assert result["terminal_reason"] == "OUTPUT_VALIDATION_FAILED"
+    assert result["repair_attempts"] == 1
+    assert result["model_calls"] == 4
+    assert result["output"] is None
+
+
+def test_bounded_repair_drops_unallowlisted_validation_details() -> None:
+    category, details = sanitized_validation_failure(
+        ValueError("postgresql://runtime:must-not-appear@example.invalid/database")
+    )
+
+    correction = bounded_repair_instruction(category, details)
+
+    assert details == [{"type": "deterministic validation rule rejected the output"}]
+    assert "must-not-appear" not in correction
+    assert "postgresql://" not in correction
 
 
 def test_compact_finalization_context_retains_deterministic_evidence_without_raw_history() -> None:

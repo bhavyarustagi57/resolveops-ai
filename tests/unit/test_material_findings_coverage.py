@@ -265,7 +265,57 @@ def test_compact_context_declares_mandatory_material_findings() -> None:
             ],
             "requiresMissingInformationOrLimitation": True,
             "financialExposureMustRemainUnknown": True,
+            "requiredFindingFields": {
+                "financial_exposure": None,
+                "currency": None,
+            },
             "evidenceRefs": [reference.model_dump(mode="json")],
         }
     ]
     assert compact["reconciliation"]["potential_exposure"] is None
+
+
+def test_bank_mismatch_context_requires_null_finding_exposure_and_currency() -> None:
+    reference = _reference()
+    history = [
+        _history_item(
+            "compare_supplier_bank",
+            "SUCCESS",
+            {"comparison_status": "MISMATCH"},
+            reference,
+        )
+    ]
+    state = {
+        "context": ToolContext(session_id=uuid4(), case_id=uuid4()),
+        "evidence_refs": [reference],
+        "reconciliation": None,
+        "supported_actions": [ActionCategory.NO_ACTION, ActionCategory.CREATE_REVIEW_TASK],
+        "tool_history": deepcopy(history),
+    }
+
+    compact = build_finalization_context(state)
+
+    requirement = compact["mandatoryMaterialFindings"][0]
+    assert requirement["type"] == "SUPPLIER_BANK_MISMATCH"
+    assert requirement["financialExposureMustRemainUnknown"] is True
+    assert requirement["requiredFindingFields"] == {
+        "financial_exposure": None,
+        "currency": None,
+    }
+    assert compact["typedFinancialClaims"]["unquantifiedFindingRequirements"] == [
+        {
+            "type": "MISSING_RECEIPT",
+            "financial_exposure": None,
+            "currency": None,
+        },
+        {
+            "type": "INSUFFICIENT_RECONCILIATION_EVIDENCE",
+            "financial_exposure": None,
+            "currency": None,
+        },
+        {
+            "type": "SUPPLIER_BANK_MISMATCH",
+            "financial_exposure": None,
+            "currency": None,
+        },
+    ]

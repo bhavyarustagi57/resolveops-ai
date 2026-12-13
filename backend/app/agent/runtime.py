@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from app.agent.contracts import (
     MATERIAL_FINDING_CATEGORIES,
+    UNQUANTIFIED_MATERIAL_FINDING_KINDS,
     ActionCategory,
     InvestigationOutput,
     MaterialFindingRequirement,
@@ -27,6 +28,7 @@ from app.agent.provider import (
     ToolResponse,
 )
 from app.agent.redaction import redact_sensitive
+from app.agent.validation_feedback import bounded_repair_instruction, sanitized_validation_failure
 from app.tools.context import ToolContext
 from app.tools.schemas import EvidenceReference
 
@@ -146,8 +148,7 @@ def derive_material_finding_requirements(
             evidence_refs=tuple(evidence_by_kind[kind]),
             requires_missing_information_or_limitation=kind
             in {"MISSING_RECEIPT", "INSUFFICIENT_RECONCILIATION_EVIDENCE"},
-            financial_exposure_must_remain_unknown=kind
-            in {"MISSING_RECEIPT", "INSUFFICIENT_RECONCILIATION_EVIDENCE"},
+            financial_exposure_must_remain_unknown=(kind in UNQUANTIFIED_MATERIAL_FINDING_KINDS),
         )
         for kind in order
         if kind in evidence_by_kind
@@ -283,15 +284,25 @@ def build_finalization_context(state: Mapping[str, Any]) -> dict[str, Any]:
                 if claim.kind != "RECONCILIATION_TOTAL"
             ],
             "unquantifiedFindingTypes": [
-                "MISSING_RECEIPT",
-                "INSUFFICIENT_RECONCILIATION_EVIDENCE",
-                "SUPPLIER_BANK_MISMATCH",
+                *UNQUANTIFIED_MATERIAL_FINDING_KINDS,
+            ],
+            "unquantifiedFindingRequirements": [
+                {
+                    "type": kind,
+                    "financial_exposure": None,
+                    "currency": None,
+                }
+                for kind in UNQUANTIFIED_MATERIAL_FINDING_KINDS
             ],
             "rules": [
                 "Use each finding claim only for its matching finding type.",
                 "Use overallExposure only for the investigation-level financial_exposure.",
                 "Never assign overallExposure to individual component findings.",
                 "Never duplicate or sum the same component claim more than once.",
+                (
+                    "For every unquantified finding type, set that finding's "
+                    "financial_exposure and currency fields to null."
+                ),
             ],
         },
         "duplicatePayment": duplicate_payment,
@@ -309,6 +320,11 @@ def build_finalization_context(state: Mapping[str, Any]) -> dict[str, Any]:
                 ),
                 "financialExposureMustRemainUnknown": (
                     requirement.financial_exposure_must_remain_unknown
+                ),
+                "requiredFindingFields": (
+                    {"financial_exposure": None, "currency": None}
+                    if requirement.financial_exposure_must_remain_unknown
+                    else {}
                 ),
                 "evidenceRefs": [
                     reference.model_dump(mode="json") for reference in requirement.evidence_refs
@@ -733,18 +749,12 @@ class InvestigationAgent:
                 material_requirements=derive_material_finding_requirements(state["tool_history"]),
             )
         except (ValidationError, ValueError, json.JSONDecodeError) as exc:
-            if isinstance(exc, ValidationError):
-                details = [
-                    {"location": ".".join(map(str, error["loc"])), "type": error["type"]}
-                    for error in exc.errors(include_input=False)
-                ][:20]
-            else:
-                details = [{"type": str(exc)[:160]}]
+            error_category, details = sanitized_validation_failure(exc)
             self._emit(
                 "output.validation.failed",
                 {
                     "attempt": state["repair_attempts"] + 1,
-                    "errorCategory": type(exc).__name__,
+                    "errorCategory": error_category,
                     "details": details,
                 },
             )
@@ -754,11 +764,7 @@ class InvestigationAgent:
                     "pending_turn": None,
                     "repair_attempts": state["repair_attempts"] + 1,
                     "force_final": True,
-                    "correction": (
-                        "The previous schema-constrained response failed local validation. "
-                        "Return one corrected JSON object using only the supplied compact context "
-                        "and allowed enum values. Do not invent missing evidence."
-                    ),
+                    "correction": bounded_repair_instruction(error_category, details),
                 }
             return {
                 "graph_steps": step,
