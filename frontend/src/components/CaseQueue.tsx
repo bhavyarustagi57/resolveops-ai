@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { formatCurrency, formatDateTime, formatStatus } from "../format";
+import { effectiveInvestigationStatus } from "../lifecycle";
 import type { CaseSummary, Investigation } from "../types";
 import { Icon } from "./Icon";
 
@@ -101,6 +102,9 @@ export function CaseQueue({
             <tbody>
               {visible.slice(0, compact ? 5 : 100).map((item) => {
                 const latest = histories[item.id]?.[0];
+                const latestStatus = latest
+                  ? effectiveInvestigationStatus(latest)
+                  : "NOT_STARTED";
                 const severity = latest?.findings[0]?.severity;
                 return (
                   <tr
@@ -121,9 +125,9 @@ export function CaseQueue({
                     )}
                     <td>
                       <span
-                        className={`status-badge status-${(latest?.status ?? "not_started").toLowerCase()}`}
+                        className={`status-badge status-${latestStatus.toLowerCase()}`}
                       >
-                        {formatStatus(latest?.status ?? "NOT_STARTED")}
+                        {formatStatus(latestStatus)}
                       </span>
                       {severity && (
                         <small>{formatStatus(severity)} finding</small>

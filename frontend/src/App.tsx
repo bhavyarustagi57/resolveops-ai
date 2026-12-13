@@ -11,6 +11,7 @@ import { Records } from "./components/Records";
 import { Results } from "./components/Results";
 import { Timeline } from "./components/Timeline";
 import { formatCurrency, formatStatus } from "./format";
+import { effectiveInvestigationStatus } from "./lifecycle";
 import {
   parseWorkspaceLocation,
   workspaceUrl,
@@ -39,6 +40,9 @@ export default function App() {
   const isActive = workspace.run
     ? activeStates.has(workspace.run.status)
     : false;
+  const displayedRunStatus = workspace.run
+    ? effectiveInvestigationStatus(workspace.run)
+    : "NOT_STARTED";
 
   const navigate = useCallback((next: WorkspaceLocation, replace = false) => {
     const url = workspaceUrl(next);
@@ -47,6 +51,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    document.title = "ResolveOps AI · Procurement Operations";
     const onPopState = () =>
       setLocation(parseWorkspaceLocation(window.location.href));
     window.addEventListener("popstate", onPopState);
@@ -216,9 +221,9 @@ export default function App() {
                   <div className="case-identity">
                     <span>{workspace.records.detail.label}</span>
                     <span
-                      className={`status-badge status-${(workspace.run?.status ?? "not_started").toLowerCase()}`}
+                      className={`status-badge status-${displayedRunStatus.toLowerCase()}`}
                     >
-                      {formatStatus(workspace.run?.status ?? "NOT_STARTED")}
+                      {formatStatus(displayedRunStatus)}
                     </span>
                   </div>
                   <h2>{workspace.records.detail.title}</h2>
@@ -285,6 +290,7 @@ export default function App() {
                   {workspace.run?.proposal ? (
                     <ApprovalPanel
                       proposal={workspace.run.proposal}
+                      findings={workspace.run.findings}
                       busy={workspace.busy}
                       caseReference={{
                         id: workspace.records.detail.id,
@@ -324,7 +330,9 @@ export default function App() {
           <p className="sr-only" aria-live="polite">
             {workspace.busy
               ? `${workspace.busy} in progress`
-              : (workspace.run?.status ?? "Ready")}
+              : workspace.run
+                ? displayedRunStatus
+                : "Ready"}
           </p>
         </main>
       </div>

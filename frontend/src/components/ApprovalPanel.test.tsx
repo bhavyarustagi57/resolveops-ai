@@ -78,6 +78,67 @@ describe("ApprovalPanel", () => {
     expect(screen.getByText(/fresh investigation/i)).toBeInTheDocument();
   });
 
+  it.each(["EXECUTED", "REJECTED", "CANCELLED"])(
+    "preserves terminal state %s after the authorization deadline",
+    (state) => {
+      render(
+        <ApprovalPanel
+          proposal={{ ...proposal, state, expiresAt: "2026-12-11T12:00:00Z" }}
+          busy={null}
+          now={new Date("2026-12-12T00:00:00Z")}
+          onDecide={vi.fn()}
+          onExecute={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByText(state[0] + state.slice(1).toLowerCase()),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(/fresh investigation/i),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("separates reconciliation exposure from duplicate-payment exposure", () => {
+    render(
+      <ApprovalPanel
+        proposal={{
+          ...proposal,
+          actionType: "FLAG_DUPLICATE",
+          payload: {
+            ...proposal.payload,
+            financialExposure: "0.00",
+            currency: "INR",
+          },
+        }}
+        findings={[
+          {
+            id: "finding-1",
+            category: "DUPLICATE_PAYMENT",
+            severity: "HIGH",
+            summary: "A completed payment matches the invoice.",
+            amount: "120000.00",
+            evidenceRefs: [],
+          },
+        ]}
+        busy={null}
+        now={new Date("2026-12-12T00:00:00Z")}
+        onDecide={vi.fn()}
+        onExecute={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText("Verified reconciliation exposure"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Supported duplicate-payment exposure"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("₹0")).toBeInTheDocument();
+    expect(screen.getByText("₹1,20,000")).toBeInTheDocument();
+  });
+
   it("maps a known case UUID to its human-readable reference", () => {
     render(
       <ApprovalPanel

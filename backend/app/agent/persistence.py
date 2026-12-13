@@ -14,6 +14,98 @@ from app.models import ActionProposal, AgentRun, Finding, RunEvent, ToolExecutio
 from app.services.actions import proposal_digest
 
 
+def reconstruct_run_progress(
+    db: Session, *, run_id: UUID, session_id: UUID
+) -> dict[str, int | bool | None]:
+    """Reconstruct factual progress from this session's durable run events."""
+
+    events = db.scalars(
+        select(RunEvent)
+        .where(RunEvent.run_id == run_id, RunEvent.session_id == session_id)
+        .order_by(RunEvent.sequence)
+    ).all()
+    model_started: set[int] = set()
+    model_finished: set[int] = set()
+    model_calls = 0
+    tool_calls = 0
+    known_tokens = 0
+    provider_attempts = 0
+    provider_retries = 0
+    model_latency = 0
+    tool_latency = 0
+    usage_complete = True
+
+    for event in events:
+        payload = event.payload
+        call = payload.get("call")
+        call_number = call if isinstance(call, int) else 0
+        if event.event_type.startswith("model.call.") and call_number:
+            model_calls = max(model_calls, call_number)
+        if event.event_type == "model.call.started" and call_number:
+            model_started.add(call_number)
+        elif event.event_type == "model.call.completed" and call_number:
+            model_finished.add(call_number)
+            usage = payload.get("usage")
+            total = usage.get("totalTokens") if isinstance(usage, dict) else None
+            if isinstance(total, int):
+                known_tokens += total
+            else:
+                usage_complete = False
+            usage_complete = usage_complete and payload.get("usageComplete") is True
+            provider_attempts += int(payload.get("providerAttempts") or 0)
+            provider_retries += int(payload.get("providerRetries") or 0)
+            model_latency += int(payload.get("latencyMs") or 0)
+        elif event.event_type == "model.call.failed" and call_number:
+            model_finished.add(call_number)
+            usage_complete = False
+            provider_attempts += int(payload.get("attempt") or 0)
+            provider_retries += max(int(payload.get("attempt") or 1) - 1, 0)
+            model_latency += int(payload.get("latencyMs") or 0)
+
+        if (
+            event.event_type in {"tool.call.requested", "mcp.call.completed", "mcp.call.failed"}
+            and call_number
+        ):
+            tool_calls = max(tool_calls, call_number)
+        if event.event_type in {"mcp.call.completed", "mcp.call.failed"}:
+            tool_latency += int(payload.get("durationMs") or 0)
+
+    usage_complete = usage_complete and model_started.issubset(model_finished)
+    return {
+        "modelCalls": model_calls,
+        "toolCalls": tool_calls,
+        "reportedTokens": known_tokens if usage_complete else None,
+        "knownReportedTokens": known_tokens,
+        "reportedUsageComplete": usage_complete,
+        "providerAttempts": provider_attempts,
+        "providerRetries": provider_retries,
+        "modelLatencyMs": model_latency,
+        "toolLatencyMs": tool_latency,
+    }
+
+
+def apply_reconstructed_progress(
+    run: AgentRun,
+    progress: dict[str, int | bool | None],
+    *,
+    terminal_reason: str,
+) -> None:
+    """Assign reconstructed metrics idempotently; never increment persisted totals."""
+
+    run.model_calls = int(progress["modelCalls"] or 0)
+    run.tool_calls = int(progress["toolCalls"] or 0)
+    run.usage = {
+        "reportedTokens": progress["reportedTokens"],
+        "knownReportedTokens": progress["knownReportedTokens"],
+        "reportedUsageComplete": progress["reportedUsageComplete"],
+        "providerAttempts": progress["providerAttempts"],
+        "providerRetries": progress["providerRetries"],
+        "modelLatencyMs": progress["modelLatencyMs"],
+        "toolLatencyMs": progress["toolLatencyMs"],
+        "terminalReason": terminal_reason,
+    }
+
+
 class DatabaseEventSink:
     """Persist sanitized, ordered run events while exposing the Prompt 5 event interface."""
 
@@ -104,41 +196,30 @@ class DatabaseEventSink:
             if run is None:
                 raise RuntimeError("Agent run disappeared before finalization")
             progress = (
-                self._cancelled_progress(db) if state["terminal_status"] == "CANCELLED" else None
+                reconstruct_run_progress(db, run_id=self.run_id, session_id=self.session_id)
+                if state["terminal_status"] == "CANCELLED"
+                else None
             )
             run.status = state["terminal_status"] or "FAILED"
-            run.model_calls = progress["modelCalls"] if progress else state["model_calls"]
-            run.tool_calls = progress["toolCalls"] if progress else state["tool_calls"]
-            run.usage = {
-                "reportedTokens": (
-                    progress["reportedTokens"]
-                    if progress
-                    else state["reported_tokens"]
-                    if state["reported_usage_complete"]
-                    else None
-                ),
-                "knownReportedTokens": (
-                    progress["knownReportedTokens"] if progress else state["reported_tokens"]
-                ),
-                "reportedUsageComplete": (
-                    progress["reportedUsageComplete"]
-                    if progress
-                    else state["reported_usage_complete"]
-                ),
-                "providerAttempts": (
-                    progress["providerAttempts"] if progress else state["provider_attempts"]
-                ),
-                "providerRetries": (
-                    progress["providerRetries"] if progress else state["provider_retries"]
-                ),
-                "modelLatencyMs": (
-                    progress["modelLatencyMs"] if progress else state["model_latency_ms"]
-                ),
-                "toolLatencyMs": (
-                    progress["toolLatencyMs"] if progress else state["tool_latency_ms"]
-                ),
-                "terminalReason": state["terminal_reason"],
-            }
+            if progress:
+                apply_reconstructed_progress(
+                    run, progress, terminal_reason=state["terminal_reason"] or "CANCELLED"
+                )
+            else:
+                run.model_calls = state["model_calls"]
+                run.tool_calls = state["tool_calls"]
+                run.usage = {
+                    "reportedTokens": (
+                        state["reported_tokens"] if state["reported_usage_complete"] else None
+                    ),
+                    "knownReportedTokens": state["reported_tokens"],
+                    "reportedUsageComplete": state["reported_usage_complete"],
+                    "providerAttempts": state["provider_attempts"],
+                    "providerRetries": state["provider_retries"],
+                    "modelLatencyMs": state["model_latency_ms"],
+                    "toolLatencyMs": state["tool_latency_ms"],
+                    "terminalReason": state["terminal_reason"],
+                }
             run.completed_at = datetime.now(UTC)
             output = state["output"]
             if output is None:
@@ -196,81 +277,3 @@ class DatabaseEventSink:
                 run.status = "AWAITING_APPROVAL"
             else:
                 run.status = "COMPLETED"
-
-    def _cancelled_progress(self, db: Session) -> dict[str, int | bool | None]:
-        """Recover only factual, already-persisted progress after task cancellation.
-
-        Async cancellation can interrupt LangGraph before its accumulated state is returned. The
-        ordered event stream is already durable at that point, so it is the authoritative source
-        for completed usage and observed call boundaries. An in-flight model call makes provider
-        usage incomplete; it is never represented as zero.
-        """
-
-        events = db.scalars(
-            select(RunEvent)
-            .where(RunEvent.run_id == self.run_id, RunEvent.session_id == self.session_id)
-            .order_by(RunEvent.sequence)
-        ).all()
-        model_started: set[int] = set()
-        model_finished: set[int] = set()
-        model_calls = 0
-        tool_calls = 0
-        known_tokens = 0
-        provider_attempts = 0
-        provider_retries = 0
-        model_latency = 0
-        tool_latency = 0
-        usage_complete = True
-
-        for event in events:
-            payload = event.payload
-            call = payload.get("call")
-            call_number = call if isinstance(call, int) else 0
-            if event.event_type.startswith("model.call.") and call_number:
-                model_calls = max(model_calls, call_number)
-            if event.event_type == "model.call.started" and call_number:
-                model_started.add(call_number)
-            elif event.event_type == "model.call.completed" and call_number:
-                model_finished.add(call_number)
-                usage = payload.get("usage")
-                total = usage.get("totalTokens") if isinstance(usage, dict) else None
-                if isinstance(total, int):
-                    known_tokens += total
-                else:
-                    usage_complete = False
-                usage_complete = usage_complete and payload.get("usageComplete") is True
-                provider_attempts += int(payload.get("providerAttempts") or 0)
-                provider_retries += int(payload.get("providerRetries") or 0)
-                model_latency += int(payload.get("latencyMs") or 0)
-            elif event.event_type == "model.call.failed" and call_number:
-                model_finished.add(call_number)
-                usage_complete = False
-                provider_attempts += int(payload.get("attempt") or 0)
-                provider_retries += max(int(payload.get("attempt") or 1) - 1, 0)
-                model_latency += int(payload.get("latencyMs") or 0)
-
-            if (
-                event.event_type
-                in {
-                    "tool.call.requested",
-                    "mcp.call.completed",
-                    "mcp.call.failed",
-                }
-                and call_number
-            ):
-                tool_calls = max(tool_calls, call_number)
-            if event.event_type in {"mcp.call.completed", "mcp.call.failed"}:
-                tool_latency += int(payload.get("durationMs") or 0)
-
-        usage_complete = usage_complete and model_started.issubset(model_finished)
-        return {
-            "modelCalls": model_calls,
-            "toolCalls": tool_calls,
-            "reportedTokens": known_tokens if usage_complete else None,
-            "knownReportedTokens": known_tokens,
-            "reportedUsageComplete": usage_complete,
-            "providerAttempts": provider_attempts,
-            "providerRetries": provider_retries,
-            "modelLatencyMs": model_latency,
-            "toolLatencyMs": tool_latency,
-        }

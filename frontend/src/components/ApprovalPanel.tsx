@@ -1,13 +1,15 @@
 import { useState } from "react";
 
 import { formatCurrency, formatDateTime, formatStatus } from "../format";
-import type { Proposal } from "../types";
+import { effectiveProposalState } from "../lifecycle";
+import type { Finding, Proposal } from "../types";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 type Confirmation = "APPROVE" | "REJECT" | "EXECUTE" | null;
 
 export function ApprovalPanel({
   proposal,
+  findings = [],
   busy,
   now = new Date(),
   caseReference,
@@ -15,6 +17,7 @@ export function ApprovalPanel({
   onExecute,
 }: {
   proposal: Proposal;
+  findings?: Finding[];
   busy: string | null;
   now?: Date;
   caseReference?: { id: string; label: string };
@@ -24,8 +27,8 @@ export function ApprovalPanel({
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
   const exposure = proposal.payload.financialExposure;
   const currency = String(proposal.payload.currency ?? "INR");
-  const expired = new Date(proposal.expiresAt).getTime() <= now.getTime();
-  const displayState = expired ? "EXPIRED" : proposal.state;
+  const displayState = effectiveProposalState(proposal, now);
+  const expired = displayState === "EXPIRED";
   const canDecide = proposal.state === "PENDING_APPROVAL" && !expired;
   const canExecute = proposal.state === "APPROVED" && !expired;
   const rawRationale = String(
@@ -35,6 +38,18 @@ export function ApprovalPanel({
     ? rawRationale.replaceAll(caseReference.id, caseReference.label)
     : rawRationale;
   const actionLabel = formatStatus(proposal.actionType);
+  const duplicateFinding =
+    proposal.actionType === "FLAG_DUPLICATE"
+      ? findings.find(
+          (finding) =>
+            [
+              "DUPLICATE_PAYMENT",
+              "DUPLICATE_INVOICE",
+              "DUPLICATE_PAYMENT_RISK",
+            ].includes(finding.category) && finding.amount !== null,
+        )
+      : undefined;
+  const duplicateExposure = duplicateFinding?.amount ?? undefined;
 
   const confirm = () => {
     if (confirmation === "APPROVE" || confirmation === "REJECT") {
@@ -83,13 +98,19 @@ export function ApprovalPanel({
       <p className="decision-rationale">{rationale}</p>
       <dl className="impact-list">
         <div>
-          <dt>Verified exposure</dt>
+          <dt>Verified reconciliation exposure</dt>
           <dd>
             {exposure === null || exposure === undefined
               ? "Not established"
               : formatCurrency(String(exposure), currency)}
           </dd>
         </div>
+        {duplicateExposure !== undefined && (
+          <div>
+            <dt>Supported duplicate-payment exposure</dt>
+            <dd>{formatCurrency(duplicateExposure, currency)}</dd>
+          </div>
+        )}
         <div>
           <dt>Evidence version</dt>
           <dd>Version {proposal.boundEvidenceVersion}</dd>

@@ -91,6 +91,54 @@ async def test_task_cancellation_is_persisted_as_cancelled(
     entered = asyncio.Event()
 
     async def wait_until_cancelled(**_kwargs: object) -> None:
+        with factory.begin() as event_db:
+            event_db.add_all(
+                [
+                    RunEvent(
+                        session_id=demo_session.id,
+                        run_id=run.id,
+                        sequence=1,
+                        event_type="model.call.started",
+                        payload={"call": 1},
+                    ),
+                    RunEvent(
+                        session_id=demo_session.id,
+                        run_id=run.id,
+                        sequence=2,
+                        event_type="model.call.completed",
+                        payload={
+                            "call": 1,
+                            "latencyMs": 125,
+                            "usage": {"totalTokens": 240},
+                            "providerAttempts": 1,
+                            "providerRetries": 0,
+                            "usageComplete": True,
+                        },
+                    ),
+                    *[
+                        RunEvent(
+                            session_id=demo_session.id,
+                            run_id=run.id,
+                            sequence=index + 2,
+                            event_type="mcp.call.completed",
+                            payload={
+                                "call": index,
+                                "tool": f"tool-{index}",
+                                "status": "SUCCESS",
+                                "durationMs": 10,
+                            },
+                        )
+                        for index in range(1, 8)
+                    ],
+                    RunEvent(
+                        session_id=demo_session.id,
+                        run_id=run.id,
+                        sequence=10,
+                        event_type="model.call.started",
+                        payload={"call": 2},
+                    ),
+                ]
+            )
         entered.set()
         try:
             await asyncio.Future()
@@ -134,8 +182,83 @@ async def test_task_cancellation_is_persisted_as_cancelled(
     assert persisted.status == "CANCELLED"
     assert persisted.cancellation_requested is True
     assert persisted.completed_at is not None
+    assert persisted.model_calls == 2
+    assert persisted.tool_calls == 7
+    assert persisted.usage == {
+        "reportedTokens": None,
+        "knownReportedTokens": 240,
+        "reportedUsageComplete": False,
+        "providerAttempts": 1,
+        "providerRetries": 0,
+        "modelLatencyMs": 125,
+        "toolLatencyMs": 70,
+        "terminalReason": "CANCELLED_BY_USER",
+    }
     assert event is not None
     assert event.payload == {"reason": "CANCELLED_BY_USER"}
+
+
+@pytest.mark.anyio
+async def test_queued_cancellation_persists_zero_complete_usage_without_fabrication(
+    db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    demo_session, _ = create_demo_session(db_session)
+    case = db_session.scalar(
+        select(InvestigationCase).where(
+            InvestigationCase.session_id == demo_session.id,
+            InvestigationCase.label == "RO-01",
+        )
+    )
+    assert case is not None
+    run = AgentRun(
+        session_id=demo_session.id,
+        case_id=case.id,
+        base_evidence_version=case.evidence_version,
+        status="QUEUED",
+        model_id="controlled",
+    )
+    db_session.add(run)
+    db_session.commit()
+    entered = asyncio.Event()
+
+    async def wait_until_cancelled(**_kwargs: object) -> None:
+        entered.set()
+        await asyncio.Future()
+
+    monkeypatch.setattr(manager_module, "execute_investigation", wait_until_cancelled)
+    factory = sessionmaker(bind=db_session.get_bind(), expire_on_commit=False)
+    manager = InvestigationTaskManager(factory, lambda: object(), "unused", RunLimits())  # type: ignore[arg-type,return-value]
+    manager.start(
+        run_id=run.id,
+        session_id=demo_session.id,
+        case_id=case.id,
+        evidence_version=case.evidence_version,
+        objective="queued cancellation",
+    )
+    await entered.wait()
+    with factory.begin() as cancellation_db:
+        persisted = cancellation_db.get(AgentRun, run.id)
+        assert persisted is not None
+        persisted.cancellation_requested = True
+        persisted.status = "CANCEL_REQUESTED"
+    assert manager.cancel(run.id) is True
+    await asyncio.gather(manager._tasks[run.id], return_exceptions=True)
+
+    db_session.expire_all()
+    persisted = db_session.get(AgentRun, run.id)
+    assert persisted is not None
+    assert persisted.model_calls == 0
+    assert persisted.tool_calls == 0
+    assert persisted.usage == {
+        "reportedTokens": 0,
+        "knownReportedTokens": 0,
+        "reportedUsageComplete": True,
+        "providerAttempts": 0,
+        "providerRetries": 0,
+        "modelLatencyMs": 0,
+        "toolLatencyMs": 0,
+        "terminalReason": "CANCELLED_BY_USER",
+    }
 
 
 @pytest.mark.anyio

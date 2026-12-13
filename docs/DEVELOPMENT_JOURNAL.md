@@ -256,3 +256,40 @@
   disposable restricted PostgreSQL role. No live Gemini request, production retry, commit, push or
   deployment occurred; the failed investigation remains preserved as evidence.
 
+## 13 December 2026 — Phase 6 lifecycle and metrics presentation corrections
+
+- AI-assisted cancellation correction (F09). Completed provider and MCP work was already durable in
+  ordered run events, but only normal agent finalization reconstructed it. Manager cancellation
+  fallback and the API's no-active-process fallback marked runs terminal without reconciling the run
+  metrics, leaving factual progress displayed as zero. One session-scoped, idempotent event
+  reconstruction path now serves all three cancellation exits. It reports only completed known
+  usage, keeps interrupted usage explicitly partial and assigns rather than increments totals.
+- AI-assisted lifecycle correction (F10–F11). The frontend previously compared every proposal's
+  historical deadline before considering its state and rendered raw investigation status in several
+  views. That made executed proposals appear expired and allowed an expired pending proposal to
+  remain "Awaiting approval" outside the Decision Center. A shared effective-lifecycle helper now
+  expires only actionable pending or approved proposals when complete deadline metadata is present;
+  executed, rejected and cancelled states retain terminal precedence across the heading, history,
+  queue, overview and Decision Center. Backend authorization remains authoritative and unchanged.
+- AI-assisted financial presentation correction (F12). A proposal's deterministic reconciliation
+  total was labeled generically as "Verified exposure," which made a valid zero reconciliation total
+  appear to contradict a separately validated duplicate-payment finding. The label now states
+  "Verified reconciliation exposure," while duplicate-payment exposure is rendered separately from
+  validated typed findings without aggregation. Existing unquantified bank-risk, missing-evidence,
+  Decimal and authorization validation remains unchanged.
+- The production document title is now "ResolveOps AI · Procurement Operations" (F13).
+- Regression evidence: focused cancellation/API/runtime tests passed 14/14 and focused lifecycle UI
+  tests passed 19/19. Complete offline verification passed 197 backend and 40 frontend tests, Ruff
+  lint/format, ESLint, Prettier, TypeScript checking and the production frontend/Docker builds. The
+  production-equivalent Linux image discovered restored local test-infrastructure drift (missing
+  runtime role and revision `3ef75c6b8d48`); only `resolveops_test` was advanced to the existing
+  security revision, after which the restricted MCP boundary passed with 11 tools and no primary
+  application secrets in the subprocess. No live model call, production mutation, owner manual test,
+  commit, push or deployment occurred.
+- Unresolved security observation: the Browser B synthetic demo session associated with case
+  `037adb7b-70ad-48cf-bb7a-58dac780238d`, investigation
+  `3a95668c-baae-4c0a-b958-b6164dae93d5` and proposal
+  `4f7440fc-2413-4589-9d68-68ee037fa196` had its signed session cookie disclosed during owner QA.
+  No cookie value is recorded here. Targeted revocation has not been verified, the cookie must not be
+  reused, and this journal does not claim that the session was revoked.
+

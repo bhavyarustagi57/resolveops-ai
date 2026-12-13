@@ -225,6 +225,46 @@ def test_cancellation_is_server_confirmed_and_invalidates_pending_proposal(
 ) -> None:
     run, proposal = _pending_proposal(db_session, client)
     run.status = "RUNNING"
+    run.model_calls = 0
+    run.tool_calls = 0
+    run.usage = None
+    db_session.add_all(
+        [
+            RunEvent(
+                session_id=run.session_id,
+                run_id=run.id,
+                sequence=3,
+                event_type="model.call.started",
+                payload={"call": 1},
+            ),
+            RunEvent(
+                session_id=run.session_id,
+                run_id=run.id,
+                sequence=4,
+                event_type="model.call.completed",
+                payload={
+                    "call": 1,
+                    "latencyMs": 42,
+                    "usage": {"totalTokens": 321},
+                    "providerAttempts": 1,
+                    "providerRetries": 0,
+                    "usageComplete": True,
+                },
+            ),
+            RunEvent(
+                session_id=run.session_id,
+                run_id=run.id,
+                sequence=5,
+                event_type="mcp.call.completed",
+                payload={
+                    "call": 1,
+                    "tool": "get_invoice_context",
+                    "status": "SUCCESS",
+                    "durationMs": 7,
+                },
+            ),
+        ]
+    )
     db_session.commit()
 
     response = client.post(
@@ -233,6 +273,18 @@ def test_cancellation_is_server_confirmed_and_invalidates_pending_proposal(
 
     assert response.status_code == 200
     assert response.json()["status"] == "CANCELLED"
+    assert response.json()["modelCalls"] == 1
+    assert response.json()["toolCalls"] == 1
+    assert response.json()["usage"] == {
+        "reportedTokens": 321,
+        "knownReportedTokens": 321,
+        "reportedUsageComplete": True,
+        "providerAttempts": 1,
+        "providerRetries": 0,
+        "modelLatencyMs": 42,
+        "toolLatencyMs": 7,
+        "terminalReason": "CANCELLED_BY_USER",
+    }
     db_session.expire_all()
     assert db_session.get(ActionProposal, proposal.id).state == "CANCELLED"
     assert (

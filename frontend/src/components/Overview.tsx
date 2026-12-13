@@ -1,4 +1,5 @@
 import { formatCurrency, formatDateTime, formatStatus } from "../format";
+import { effectiveInvestigationStatus } from "../lifecycle";
 import type {
   AuditEvent,
   CaseSummary,
@@ -138,6 +139,7 @@ export function Overview({
             <ol className="recent-list">
               {recentRuns.map((run) => {
                 const item = caseById.get(run.caseId);
+                const effectiveStatus = effectiveInvestigationStatus(run);
                 return (
                   <li key={run.id}>
                     <div>
@@ -148,9 +150,9 @@ export function Overview({
                       <span>{formatDateTime(run.startedAt)}</span>
                     </div>
                     <span
-                      className={`status-badge status-${run.status.toLowerCase()}`}
+                      className={`status-badge status-${effectiveStatus.toLowerCase()}`}
                     >
-                      {formatStatus(run.status)}
+                      {formatStatus(effectiveStatus)}
                     </span>
                   </li>
                 );

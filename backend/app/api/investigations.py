@@ -9,6 +9,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from sqlalchemy import func, select
 
 from app.admission import enforce_investigation_admission
+from app.agent.persistence import apply_reconstructed_progress, reconstruct_run_progress
 from app.api.dependencies import CurrentSession, DbSession
 from app.config import get_settings
 from app.db import SessionFactory
@@ -294,6 +295,11 @@ def cancel_investigation(
     if not request.app.state.investigation_manager.cancel(run.id):
         run.status = "CANCELLED"
         run.completed_at = datetime.now(UTC)
+        apply_reconstructed_progress(
+            run,
+            reconstruct_run_progress(db, run_id=run.id, session_id=current.id),
+            terminal_reason="CANCELLED_BY_USER",
+        )
         sequence += 1
         db.add(
             RunEvent(

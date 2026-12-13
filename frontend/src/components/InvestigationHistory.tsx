@@ -1,4 +1,5 @@
 import { formatDateTime, formatStatus, shortReference } from "../format";
+import { effectiveInvestigationStatus } from "../lifecycle";
 import type { Investigation } from "../types";
 
 export function InvestigationHistory({
@@ -37,7 +38,9 @@ export function InvestigationHistory({
                 <span className="attempt-index">
                   Attempt {history.length - index}
                 </span>
-                <strong>{formatStatus(item.status)}</strong>
+                <strong>
+                  {formatStatus(effectiveInvestigationStatus(item))}
+                </strong>
                 <span>{formatDateTime(item.startedAt)}</span>
                 <code title={item.id}>Ref {shortReference(item.id)}</code>
               </button>

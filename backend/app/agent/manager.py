@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.agent.persistence import apply_reconstructed_progress, reconstruct_run_progress
 from app.agent.provider import ModelProvider
 from app.agent.runtime import RunLimits
 from app.agent.service import execute_investigation
@@ -187,6 +188,11 @@ class InvestigationTaskManager:
             run.status = "CANCELLED"
             run.cancellation_requested = True
             run.completed_at = datetime.now(UTC)
+            apply_reconstructed_progress(
+                run,
+                reconstruct_run_progress(db, run_id=run_id, session_id=session_id),
+                terminal_reason="CANCELLED_BY_USER",
+            )
             sequence = (
                 db.scalar(
                     select(RunEvent.sequence)
