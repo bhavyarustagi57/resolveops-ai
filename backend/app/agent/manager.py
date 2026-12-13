@@ -1,4 +1,6 @@
 import asyncio
+import logging
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from uuid import UUID
@@ -11,6 +13,15 @@ from app.agent.runtime import RunLimits
 from app.agent.service import execute_investigation
 from app.models import AgentRun, RunEvent
 from app.tools.context import ToolContext
+
+logger = logging.getLogger("resolveops.agent.manager")
+
+
+def _diagnostic_category(exc: Exception) -> str:
+    category = getattr(exc, "diagnostic_category", "BACKGROUND_EXECUTION_FAILURE")
+    if not isinstance(category, str) or not re.fullmatch(r"[A-Z0-9_]{1,64}", category):
+        return "BACKGROUND_EXECUTION_FAILURE"
+    return category
 
 
 class InvestigationTaskManager:
@@ -64,10 +75,19 @@ class InvestigationTaskManager:
                     self._mark_interrupted(run_id, session_id, "PROCESS_SHUTDOWN")
                 else:
                     self._mark_cancelled(run_id, session_id)
-            except Exception:
+            except Exception as exc:
                 if self._cancellation_requested(run_id):
                     self._mark_cancelled(run_id, session_id)
                 else:
+                    logger.error(
+                        "investigation.background_failed",
+                        extra={
+                            "investigation_id": str(run_id),
+                            "session_id": str(session_id),
+                            "case_id": str(case_id),
+                            "terminal_category": _diagnostic_category(exc),
+                        },
+                    )
                     self._mark_failed(run_id, session_id)
 
         task = asyncio.create_task(runner(), name=f"resolveops-run-{run_id}")

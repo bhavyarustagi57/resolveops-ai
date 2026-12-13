@@ -1,6 +1,6 @@
 import os
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from pathlib import Path
 from types import TracebackType
 from typing import Any
@@ -14,7 +14,14 @@ from app.tools.context import ToolContext
 
 
 class MCPProtocolError(RuntimeError):
-    pass
+    def __init__(
+        self,
+        message: str,
+        *,
+        diagnostic_category: str = "MCP_PROTOCOL_FAILURE",
+    ) -> None:
+        super().__init__(message)
+        self.diagnostic_category = diagnostic_category
 
 
 class ScopedMCPClient:
@@ -63,8 +70,20 @@ class ScopedMCPClient:
             mode="legacy",
             read_timeout_seconds=self.tool_timeout_seconds,
         )
-        await self._client.__aenter__()
-        discovered = await self._client.list_tools()
+        client_entered = False
+        try:
+            await self._client.__aenter__()
+            client_entered = True
+            discovered = await self._client.list_tools()
+        except Exception as exc:
+            if client_entered:
+                with suppress(Exception):
+                    await self._client.__aexit__(type(exc), exc, exc.__traceback__)
+            self._resources.close()
+            raise MCPProtocolError(
+                "MCP subprocess initialization failed",
+                diagnostic_category="MCP_SUBPROCESS_INITIALIZATION_FAILURE",
+            ) from exc
         self.tools = {tool.name: tool for tool in discovered.tools}
         return self
 
