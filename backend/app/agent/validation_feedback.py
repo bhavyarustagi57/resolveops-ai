@@ -116,9 +116,20 @@ def sanitized_validation_failure(
     return "ValueError", [{"type": detail or "deterministic validation rule rejected the output"}]
 
 
-def bounded_repair_instruction(category: str, details: list[dict[str, str]]) -> str:
+def bounded_repair_instruction(
+    category: str,
+    details: list[dict[str, str]],
+    active_material_categories: list[str],
+) -> str:
     rejection = json.dumps(
-        {"category": category, "details": details},
+        {
+            "category": category,
+            "details": details,
+            "materialCategoryContract": {
+                "activeMaterialFindingCategories": active_material_categories,
+                "emptyListProhibitsMaterialFindings": True,
+            },
+        },
         separators=(",", ":"),
         sort_keys=True,
     )

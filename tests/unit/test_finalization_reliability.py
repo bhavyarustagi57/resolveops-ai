@@ -505,7 +505,7 @@ def test_bounded_repair_drops_unallowlisted_validation_details() -> None:
         ValueError("postgresql://runtime:must-not-appear@example.invalid/database")
     )
 
-    correction = bounded_repair_instruction(category, details)
+    correction = bounded_repair_instruction(category, details, [])
 
     assert details == [{"type": "deterministic validation rule rejected the output"}]
     assert "must-not-appear" not in correction

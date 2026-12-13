@@ -156,6 +156,15 @@ def derive_material_finding_requirements(
     ]
 
 
+def active_material_finding_categories(
+    requirements: list[MaterialFindingRequirement],
+) -> list[str]:
+    """Return the material categories allowed by the active deterministic evidence."""
+    return sorted(
+        {category for requirement in requirements for category in requirement.accepted_categories}
+    )
+
+
 def derive_typed_financial_claims(
     tool_history: list[dict[str, Any]],
 ) -> list[TypedFinancialClaim]:
@@ -258,6 +267,7 @@ def build_finalization_context(state: Mapping[str, Any]) -> dict[str, Any]:
             limitations.append({"tool": str(tool), "status": str(status)})
     actions = [str(action) for action in state.get("supported_actions", [])]
     material_requirements = derive_material_finding_requirements(tool_history)
+    active_material_categories = active_material_finding_categories(material_requirements)
     financial_claims = derive_typed_financial_claims(tool_history)
     overall = next(
         (claim for claim in financial_claims if claim.kind == "RECONCILIATION_TOTAL"),
@@ -283,25 +293,14 @@ def build_finalization_context(state: Mapping[str, Any]) -> dict[str, Any]:
                 for claim in financial_claims
                 if claim.kind != "RECONCILIATION_TOTAL"
             ],
-            "unquantifiedFindingTypes": [
-                *UNQUANTIFIED_MATERIAL_FINDING_KINDS,
-            ],
-            "unquantifiedFindingRequirements": [
-                {
-                    "type": kind,
-                    "financial_exposure": None,
-                    "currency": None,
-                }
-                for kind in UNQUANTIFIED_MATERIAL_FINDING_KINDS
-            ],
             "rules": [
                 "Use each finding claim only for its matching finding type.",
                 "Use overallExposure only for the investigation-level financial_exposure.",
                 "Never assign overallExposure to individual component findings.",
                 "Never duplicate or sum the same component claim more than once.",
                 (
-                    "For every unquantified finding type, set that finding's "
-                    "financial_exposure and currency fields to null."
+                    "Use requiredFindingFields from active mandatory material findings; "
+                    "do not infer constraints for inactive finding types."
                 ),
             ],
         },
@@ -311,6 +310,11 @@ def build_finalization_context(state: Mapping[str, Any]) -> dict[str, Any]:
         "policyRefs": policy_refs,
         "allowedActions": sorted(actions),
         "evidenceLimitations": limitations,
+        "activeMaterialFindingCategories": active_material_categories,
+        "materialCategoryRule": (
+            "Only activeMaterialFindingCategories may be used for material findings. "
+            "An empty list prohibits all material finding categories."
+        ),
         "mandatoryMaterialFindings": [
             {
                 "type": requirement.kind,
@@ -733,6 +737,8 @@ class InvestigationAgent:
         if cancelled := self._cancelled(step):
             return cancelled
         turn = state["pending_turn"]
+        material_requirements = derive_material_finding_requirements(state["tool_history"])
+        active_material_categories = active_material_finding_categories(material_requirements)
         try:
             if turn is None or not turn.final_text:
                 raise ValueError("model returned neither tools nor final output")
@@ -746,7 +752,7 @@ class InvestigationAgent:
                 state["evidence_refs"],
                 typed_financial_claims=derive_typed_financial_claims(state["tool_history"]),
                 supported_actions=set(state["supported_actions"]),
-                material_requirements=derive_material_finding_requirements(state["tool_history"]),
+                material_requirements=material_requirements,
             )
         except (ValidationError, ValueError, json.JSONDecodeError) as exc:
             error_category, details = sanitized_validation_failure(exc)
@@ -764,7 +770,11 @@ class InvestigationAgent:
                     "pending_turn": None,
                     "repair_attempts": state["repair_attempts"] + 1,
                     "force_final": True,
-                    "correction": bounded_repair_instruction(error_category, details),
+                    "correction": bounded_repair_instruction(
+                        error_category,
+                        details,
+                        active_material_categories,
+                    ),
                 }
             return {
                 "graph_steps": step,

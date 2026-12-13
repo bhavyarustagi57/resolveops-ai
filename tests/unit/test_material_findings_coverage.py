@@ -302,20 +302,10 @@ def test_bank_mismatch_context_requires_null_finding_exposure_and_currency() -> 
         "financial_exposure": None,
         "currency": None,
     }
-    assert compact["typedFinancialClaims"]["unquantifiedFindingRequirements"] == [
-        {
-            "type": "MISSING_RECEIPT",
-            "financial_exposure": None,
-            "currency": None,
-        },
-        {
-            "type": "INSUFFICIENT_RECONCILIATION_EVIDENCE",
-            "financial_exposure": None,
-            "currency": None,
-        },
-        {
-            "type": "SUPPLIER_BANK_MISMATCH",
-            "financial_exposure": None,
-            "currency": None,
-        },
+    assert compact["activeMaterialFindingCategories"] == [
+        "BANK_FINGERPRINT_MISMATCH",
+        "BANK_MISMATCH",
+        "SUPPLIER_BANK_MISMATCH",
     ]
+    assert "unquantifiedFindingTypes" not in compact["typedFinancialClaims"]
+    assert "unquantifiedFindingRequirements" not in compact["typedFinancialClaims"]

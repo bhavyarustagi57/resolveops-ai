@@ -333,36 +333,14 @@ def test_compact_context_states_component_and_overall_financial_rules() -> None:
                 ],
             },
         ],
-        "unquantifiedFindingTypes": [
-            "MISSING_RECEIPT",
-            "INSUFFICIENT_RECONCILIATION_EVIDENCE",
-            "SUPPLIER_BANK_MISMATCH",
-        ],
-        "unquantifiedFindingRequirements": [
-            {
-                "type": "MISSING_RECEIPT",
-                "financial_exposure": None,
-                "currency": None,
-            },
-            {
-                "type": "INSUFFICIENT_RECONCILIATION_EVIDENCE",
-                "financial_exposure": None,
-                "currency": None,
-            },
-            {
-                "type": "SUPPLIER_BANK_MISMATCH",
-                "financial_exposure": None,
-                "currency": None,
-            },
-        ],
         "rules": [
             "Use each finding claim only for its matching finding type.",
             "Use overallExposure only for the investigation-level financial_exposure.",
             "Never assign overallExposure to individual component findings.",
             "Never duplicate or sum the same component claim more than once.",
             (
-                "For every unquantified finding type, set that finding's "
-                "financial_exposure and currency fields to null."
+                "Use requiredFindingFields from active mandatory material findings; "
+                "do not infer constraints for inactive finding types."
             ),
         ],
     }

@@ -240,3 +240,19 @@
   formatting, TypeScript, ESLint, Prettier and the production frontend build pass. Zero live Gemini
   calls, commits, pushes, redeployments or service resumptions occurred.
 
+## 13 December 2026 — Phase 6 material-category contract correction
+
+- AI-assisted reliability correction. Production investigation `6499a5de` completed its eight MCP
+  calls but both constrained outputs used a material finding category unsupported by the active
+  deterministic evidence. The compact context advertised inactive unquantified finding types, and
+  sanitized repair feedback did not state the safe active-category allowlist.
+- Finalization now derives one active material-category contract from mandatory deterministic
+  evidence and gives the same contract to initial generation and the single bounded repair. Empty
+  contracts explicitly prohibit material findings; null financial fields are instructed only for
+  active unquantified requirements. Existing validators, financial rules, evidence checks, action
+  authorization and all execution budgets remain authoritative and unchanged.
+- Offline verification passed 196 backend tests and 28 frontend tests, all formatting, lint, type
+  and production build checks, plus a production-equivalent Linux MCP boundary check against a
+  disposable restricted PostgreSQL role. No live Gemini request, production retry, commit, push or
+  deployment occurred; the failed investigation remains preserved as evidence.
+
