@@ -100,8 +100,9 @@ end-to-end latency distributions are **NOT EVALUATED** rather than estimated.
 
 ## Assignment requirement traceability
 
-Status describes verified behavior, not merely implementation presence. Phase 6's two partial
-manual tests remain separate and prevent full phase acceptance.
+Status describes verified behavior, not merely implementation presence. Phase 6's two formerly
+partial manual boundaries were closed during Phase 8; their owner evidence remains separate from
+automated and mock-provider evaluation.
 
 | ID  | Requirement                       | Implementation                                     | Automated evaluation                       | Manual/live evidence                             | Method and expected behavior                             | Status / limitation                          |
 | --- | --------------------------------- | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------- |
@@ -117,12 +118,12 @@ manual tests remain separate and prevent full phase acceptance.
 | R10 | Usage and latency                 | Provider usage plus separate timers                | Known/partial usage tests                  | Four comparable live traces; later partial cases | Never convert missing usage to zero                      | PASS; population metrics not evaluated       |
 | R11 | Prompt-injection protection       | Untrusted-data prompts and deterministic authority | RO-08 1/1 plus adversarial tests           | RO-08 produced no unauthorized action            | Retrieved text cannot grant tool/action authority        | PASS                                         |
 | R12 | Graceful failures                 | Typed provider/MCP/output terminal paths           | Retry, 429, timeout and repair tests       | 503/validation failures preserved                | Retry only transient classes; terminate safely           | PASS                                         |
-| R13 | React TypeScript UI               | Vite React enterprise workspace                    | 40 frontend regressions, type/build        | Production responsive/keyboard tests             | Typed, usable production views                           | PASS                                         |
+| R13 | React TypeScript UI               | Vite React enterprise workspace                    | 41 frontend regressions, type/build        | Production responsive/keyboard tests             | Typed, usable production views                           | PASS                                         |
 | R14 | Streaming                         | Durable lifecycle SSE with replay                  | Reducer/replay/session tests               | Incremental events and reconnect observed        | Ordered lifecycle streaming, not token streaming         | PASS                                         |
 | R15 | Stop generation                   | Authorized cancellation and teardown               | Queued/active/teardown/F09 tests           | Owner cancellation and F09 retest                | Cancel safely and retain factual partial metrics         | PASS                                         |
 | R16 | Show steps/results                | Timeline, records, findings and metrics            | Contract/rendering tests                   | Owner compared UI with records/events            | Display sanitized factual evidence                       | PASS                                         |
 | R17 | Human approval                    | Digest-bound decision then execution               | Transaction/idempotency/race tests         | Three action workflows owner-verified            | No consequential write without current approval          | PASS                                         |
-| R18 | Loading/error/retry UX            | Explicit lifecycle and recovery states             | API/UI failure-state regressions           | Cancellation, expiry and recovery observed       | Safe visible state with no mutation replay               | PASS; Test 30 quota evidence remains partial |
+| R18 | Loading/error/retry UX            | Explicit lifecycle and recovery states             | API/UI failure-state regressions           | Cancellation, expiry, recovery and quota persistence observed | Safe visible state with no mutation replay        | PASS                                         |
 
 ## Security coverage matrix
 
@@ -134,12 +135,12 @@ manual tests remain separate and prevent full phase acceptance.
 | MCP read-only/RLS                | SQL grants, transaction and policy tests             | Exact SELECT scope, denied writes and RLS verified          | PASS    |
 | Evidence access                  | Session-scoped repositories and reference validation | Owner source-record comparisons                             | PASS    |
 | CSRF                             | Missing-header integration test                      | Missing CSRF rejected twice                                 | PASS    |
-| Origin validation                | Middleware implementation; no direct regression      | Authenticated invalid-Origin path not completed             | PARTIAL |
+| Origin validation                | Middleware implementation and rejection tests        | Isolated helper returned 403 `ORIGIN_REJECTED`; owned state unchanged | PASS |
 | Human approval                   | Proposal/action transaction tests                    | Hold, duplicate flag and review task verified               | PASS    |
 | Explicit execution authorization | Separate decision/execution tests                    | No unauthorized mutation observed                           | PASS    |
 | Proposal expiry                  | Backend expiry and shared lifecycle tests            | F10/F11 production retests                                  | PASS    |
 | Idempotency/repeat execution     | Concurrency and repeated-execution tests             | Existing action/audit persistence checks                    | PASS    |
-| Investigation limits             | Session/global adjacent 429 tests                    | Hourly rejection/persistence not completed                  | PARTIAL |
+| Investigation limits             | Session/global adjacent 429 tests                    | Hourly rejection persisted across deployment                | PASS    |
 | Prompt injection                 | RO-08 and unsupported-action tests                   | RO-08 production no-action result                           | PASS    |
 | Secret isolation                 | Configuration, subprocess and scans                  | No credential value in evidence                             | PASS    |
 
@@ -161,23 +162,22 @@ restrictions; the session must not be reused.
 | Early/active cancellation        | Manager/API/teardown tests and owner retests       | PASS                                                      |
 | Cancellation metrics persistence | F09 regressions and production retest              | PASS                                                      |
 | Persistent history               | Database/API tests and owner refresh/deploy checks | PASS                                                      |
-| Hourly quota across deployment   | PostgreSQL-backed implementation                   | NOT EVALUATED in production                               |
+| Hourly quota across deployment   | PostgreSQL-backed implementation and owner P8-29/P8-30 | PASS in production                                      |
 
-## Outstanding verification register
+## Residual evidence limitations
 
-1. Test 28: authenticated invalid-Origin rejection against an owned pending proposal and subsequent
-   proposal/action-digest/invoice/audit integrity remain unverified in production.
-2. Test 30: the per-session eleventh investigation HTTP 429 and quota persistence across deployment
-   remain unverified in production.
-3. The disclosed Browser B session remains unrevoked and must not be reused.
-4. The uncommitted Python Test 28 helper timed out during session creation and is not evaluation
-   evidence or proposed commit content.
-5. Live Gemini accuracy, repeatability, cost, first-pass structured acceptance and full latency/token
+1. The disclosed Browser B session remains unrevoked, its natural expiry was not independently
+   verified and its cookie must not be reused.
+2. The successful untracked Python Test 28 helper is owner-operated production evidence, not part of
+   automated regression or proposed commit content.
+3. The active-cancellation retest preserved one model call, two reported MCP requests, 968 reported
+   provider tokens, 1.3 seconds model latency, zero retries and ten events. Only one MCP completion
+   was visibly confirmed, and the supplied UI did not explicitly label provider usage as partial.
+4. Live Gemini accuracy, repeatability, cost, first-pass structured acceptance and full latency/token
    distributions are not evaluated from the incomplete attempt population.
 
-No new production defect was found during Prompt 10. Items 1–4 are existing verification/security
-limitations. The absence of direct automated coverage for the exact Origin and hourly-restart paths
-is an evaluation gap, not evidence that either safeguard is broken.
+The final manual, automated, deterministic mock-provider and retained live-provider populations
+remain separate; no combined accuracy statistic is reported.
 
 ## Reproduction
 

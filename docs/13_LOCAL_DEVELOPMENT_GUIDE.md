@@ -49,8 +49,10 @@ Important local identities:
 
 - `DATABASE_URL` uses the application owner for migrations and API transactions.
 - `TEST_DATABASE_URL` must end in `/resolveops_test`.
-- `MCP_READONLY_DATABASE_URL` uses the restricted local MCP role.
-- `MCP_DATABASE_ROLE` is `resolveops_mcp` locally and `resolveops_mcp_runtime` in production.
+- `MCP_READONLY_DATABASE_URL` uses the independently restricted
+  `resolveops_mcp_runtime` role. The integration harness redirects this URL to
+  `resolveops_test` without exposing its credential.
+- `MCP_DATABASE_ROLE` is `resolveops_mcp_runtime` locally and in production.
 - `SESSION_SIGNING_KEY` must contain at least 32 characters.
 - `GEMINI_API_KEY` is not required for ordinary tests or offline evaluation.
 
@@ -86,6 +88,10 @@ On the first creation of the volume, `docker/postgres/init/00-create-test-db-and
 ```
 
 The current head is `9c42a6d1e8f0`. Alembic creates tables, constraints, grants and RLS policies.
+Before the first integration-test run on a new volume, apply the same migration head to
+`resolveops_test` using the application-owner `TEST_DATABASE_URL`. Keep that URL in process memory;
+do not paste or print it. The integration harness then uses only `resolveops_test` and the hardened
+runtime role.
 Do not run production migration helpers against local or production databases casually; they have
 separate authorization gates.
 

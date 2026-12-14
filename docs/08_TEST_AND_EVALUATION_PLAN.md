@@ -49,8 +49,10 @@ denominators. This mode makes zero network/provider calls and is not reported as
 ```
 
 The complete methodology, requirement traceability and evidence limitations are in
-`docs/33_EVALUATION_FRAMEWORK.md`. Phase 6 remains 28 fully passed and 2 partial; automated results
-do not replace the missing production Origin and hourly-quota observations.
+`docs/33_EVALUATION_FRAMEWORK.md`. Final owner results are Phase 3 30/30, Phase 6 30/30 and Phase 8
+30/30. The formerly missing production Origin and hourly-quota observations were completed during
+Phase 8. Automated regression remains a separate population at 212 backend plus 41 frontend tests;
+the deterministic 8-valid/8-invalid evaluator is not a live Gemini accuracy measurement.
 
 Prompt 5 raises the backend total from 82 to 95 passing tests. New coverage includes lifecycle
 APIs, SSE replay/session scope, active cancellation, exact approval, rejection, stale/tampered and

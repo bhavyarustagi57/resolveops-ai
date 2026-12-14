@@ -15,10 +15,10 @@ actions.
 [Developer onboarding](docs/13_LOCAL_DEVELOPMENT_GUIDE.md) ·
 [Architecture](docs/03_SYSTEM_ARCHITECTURE.md)
 
-> Verification status: 237/237 in the previously completed full regression, 52/52 in the focused
-> Prompt 10 evaluation selection, and 28 of 30 Phase 6 production tests fully passed. Tests 28 and
-> 30 remain partial. Mock-provider evaluation results are deterministic contract evidence, not live
-> Gemini accuracy.
+> Final verification: 253/253 automated regression tests (212 backend and 41 frontend); Phase 3,
+> Phase 6 and Phase 8 owner acceptance each 30/30; eight live procurement scenarios accepted; and
+> deterministic mock-provider evaluation at 8/8 valid plus 8/8 invalid outputs safely rejected.
+> These are distinct evidence populations and are not combined into a live-model accuracy claim.
 
 ## The problem
 
@@ -200,7 +200,7 @@ for denominators, live-evidence separation and reproducibility limits.
 - A signed HttpOnly cookie maps the browser to a server-owned demo session.
 - API repositories scope every business query by session; PostgreSQL RLS adds a second boundary for MCP.
 - The production MCP identity has no administrator membership, writes, schema creation or role creation.
-- Mutation routes require CSRF and Origin checks; the exact production invalid-Origin manual check remains outstanding.
+- Mutation routes require CSRF and Origin checks; production owner testing verified both rejection paths against an owned pending proposal without changing proposal or business state.
 - Retrieved text is untrusted data. Tool names, arguments, results, evidence references, money and actions are validated.
 - Proposals bind a session, case, evidence version, expiry and canonical action digest.
 - Approval and execution are separate, locked, idempotent transactions.
@@ -214,14 +214,14 @@ See [security and limitations](docs/34_SECURITY_AND_LIMITATIONS.md) and the
 Production uses one Render Docker web service in Singapore and one managed PostgreSQL database.
 FastAPI serves the compiled React assets, runs Alembic before startup and owns one in-process
 investigation manager. Each investigation starts its own private MCP subprocess. Auto-deploy is
-disabled; the deployed application commit is `9e8b38574e5801f821a6f94af1e6d2e6bf389f6c`.
+disabled; deployment `dep-dcfuiorncjis73erp9dg` has served exact commit
+`83c716aaf0a4c8a3eeb52453552286960fe8e701` since 14 December 2026 at 6:35:41 PM IST. The original
+Render service remains suspended.
 
 ## Known limitations
 
-- Phase 6 has 28 fully passed production tests and 2 partial tests, not 30/30.
-- Authenticated invalid-Origin rejection against an owned pending proposal remains unverified manually.
-- The ten-investigations-per-hour production rejection and persistence across deployment remain unverified.
-- A disclosed Browser B synthetic-session cookie was not revoked because secure write-capable database access was unavailable. It must not be reused.
+- A previously disclosed synthetic Browser B session was not explicitly revoked and its natural
+  expiry was not independently verified. Its cookie must not be reused.
 - Render Free services can cold-start, and the free database has limited storage, no managed backup and an expiry lifecycle.
 - Gemini availability, quotas, response shape, tokens and latency can vary. Missing provider usage remains unavailable rather than zero.
 - The single-worker in-process task manager is not a horizontally scalable worker architecture.
@@ -247,5 +247,5 @@ understanding, explaining and defending every submitted component. See the full
 - [Interview preparation](docs/36_INTERVIEW_PREPARATION.md)
 - [Development journal](docs/DEVELOPMENT_JOURNAL.md)
 
-The repository contains no demonstration video or final submission artifact; those remain
-candidate-owned work outside this prompt.
+The candidate-owned face-camera demonstration and assignment form remain outside the repository and
+must be completed and link-checked before final submission.

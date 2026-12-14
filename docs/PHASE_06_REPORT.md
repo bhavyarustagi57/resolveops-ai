@@ -2,6 +2,20 @@
 
 Date: 13 December 2026 (IST). Scope: Prompt 9.
 
+## Final Phase 8 addendum — 14 December 2026
+
+Phase 6 is now **30/30 PASS**. The two boundaries recorded as partial in the original closeout below
+were completed through owner-operated Phase 8 testing:
+
+- Test 28: a fresh isolated in-memory helper returned HTTP 403 `CSRF_REQUIRED` and HTTP 403
+  `ORIGIN_REJECTED`; the owned proposal, digest, invoice, case and audit state remained unchanged.
+- Test 30: the configured per-session hourly rejection was observed and persisted across the
+  authorized deployment using the same morning session.
+
+The original 28-pass/2-partial narrative is retained below as a dated checkpoint rather than
+rewritten. Final automated regression is separately 212/212 backend plus 41/41 frontend. The
+disclosed Browser B session remains unrevoked and its natural expiry is not independently verified.
+
 ## Production checkpoint
 
 The hardened replacement service is live at

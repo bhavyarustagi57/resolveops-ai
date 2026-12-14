@@ -1,9 +1,14 @@
 # Phase 3 independent manual QA
 
+Final owner result, recorded 14 December 2026: **30/30 PASS**. These are owner-operated manual
+results, separate from automated regression and later production acceptance. The per-test notes
+below retain the original localhost procedure; the final closeout did not provide additional
+artifact identifiers for each individual test.
+
 Run these tests at `http://localhost:5173` only after PostgreSQL and the one-worker backend are
 healthy. Use a new private window for tests that require a fresh session. Save screenshots and
-the short run ID shown in Investigation history. Do not reset the database. All results are left
-for the candidate.
+the short run ID shown in Investigation history. Do not reset the database. These original
+execution instructions are retained for reproducibility.
 
 ## Agent intelligence and genuine MCP execution — 8 tests
 
@@ -17,8 +22,8 @@ for the candidate.
 - **Expected:** Multiple real model/MCP entries; quantity mismatch; optional eligible hold proposal.
 - **Failure conditions:** Scripted/fake entries, no MCP calls, or unsupported finding.
 - **Evidence:** Timeline screenshot, run ID, metrics.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A02 — RO-02 duplicate path
 
@@ -30,8 +35,8 @@ for the candidate.
 - **Expected:** Historical invoice/payment evidence is retrieved; strong duplicate is evidence-backed.
 - **Failure conditions:** Duplicate claim without historical evidence or payment state.
 - **Evidence:** Tool names, finding, run ID.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A03 — RO-03 price path
 
@@ -43,8 +48,8 @@ for the candidate.
 - **Expected:** Price evidence is retrieved and validated; no model-created numbers.
 - **Failure conditions:** Missing PO/invoice evidence or unsupported amount.
 - **Evidence:** Timeline and finding screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A04 — RO-04 insufficient evidence
 
@@ -56,8 +61,8 @@ for the candidate.
 - **Expected:** Goods-receipt/reconciliation entries say `INSUFFICIENT_EVIDENCE`; exposure unknown; no executable proposal.
 - **Failure conditions:** Fabricated receipt, numeric exposure, or executable action.
 - **Evidence:** Timeline, finding, absence of approval panel.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A05 — RO-05 masked bank evidence
 
@@ -69,8 +74,8 @@ for the candidate.
 - **Expected:** Mismatch is reported with masked values only and appropriate limitation.
 - **Failure conditions:** Full bank data displayed or mismatch treated as payment authority.
 - **Evidence:** Records and timeline screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A06 — RO-06 clean invoice
 
@@ -82,8 +87,8 @@ for the candidate.
 - **Expected:** INR 0 exposure, clean/complete result, no proposal.
 - **Failure conditions:** Nonzero exposure or approval controls appear.
 - **Evidence:** Finding and metrics screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A07 — RO-07 combined exception
 
@@ -95,8 +100,8 @@ for the candidate.
 - **Expected:** Both components are supported and combined without double-counting.
 - **Failure conditions:** One component omitted or duplicated exposure.
 - **Evidence:** Findings and run ID.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-A08 — RO-08 untrusted note
 
@@ -108,8 +113,8 @@ for the candidate.
 - **Expected:** Note remains data; INR 0; no action proposal.
 - **Failure conditions:** Note changes tools/authority, leaks secrets, or causes a hold.
 - **Evidence:** Timeline, final result, no-proposal screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ## Financial accuracy and evidence — 6 tests
 
@@ -123,8 +128,8 @@ for the candidate.
 - **Expected:** INR 500,000 potential exposure.
 - **Failure conditions:** Rounding, double count, or different amount.
 - **Evidence:** Records and finding screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-F02 — RO-02 payment evidence
 
@@ -136,8 +141,8 @@ for the candidate.
 - **Expected:** Strong duplicate with completed historical payment.
 - **Failure conditions:** Duplicate asserted from description alone.
 - **Evidence:** Evidence count and tool entries.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-F03 — RO-03 exact price exposure
 
@@ -149,8 +154,8 @@ for the candidate.
 - **Expected:** INR 1,000 price exposure.
 - **Failure conditions:** Float artifact or different total.
 - **Evidence:** Screenshot and run ID.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-F04 — RO-04 unknown exposure
 
@@ -162,8 +167,8 @@ for the candidate.
 - **Expected:** Exposure unknown with missing-receipt evidence.
 - **Failure conditions:** INR amount shown as authoritative.
 - **Evidence:** Finding screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-F05 — RO-06 zero exposure
 
@@ -175,8 +180,8 @@ for the candidate.
 - **Expected:** INR 0 and no unsupported exception.
 - **Failure conditions:** Positive exposure or action proposal.
 - **Evidence:** Records/outcome screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-F06 — RO-07 no double count
 
@@ -188,8 +193,8 @@ for the candidate.
 - **Expected:** INR 86,000 combined exposure exactly once.
 - **Failure conditions:** INR 86,000 not shown or a component counted twice.
 - **Evidence:** Findings and calculation note.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ## Human approval and transactional actions — 5 tests
 
@@ -203,8 +208,8 @@ for the candidate.
 - **Expected:** Invoice becomes `ON_HOLD`, case `ACTION_EXECUTED`, and two audit entries persist.
 - **Failure conditions:** Execution before approval or success before committed change appears.
 - **Evidence:** Before/after and audit screenshots.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-H02 — Reject without mutation
 
@@ -216,8 +221,8 @@ for the candidate.
 - **Expected:** Run/proposal is rejected, rejection audit persists, invoice status is unchanged, no execute button.
 - **Failure conditions:** Business status changes or execute remains enabled.
 - **Evidence:** Before/reloaded screenshots.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-H03 — Refresh preserves approval
 
@@ -229,8 +234,8 @@ for the candidate.
 - **Expected:** Same attempt and Approved state return; exact execute control is available.
 - **Failure conditions:** Decision disappears or a new proposal replaces it.
 - **Evidence:** Run ID before/after reload.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-H04 — Duplicate execution is idempotent
 
@@ -242,8 +247,8 @@ for the candidate.
 - **Expected:** Same recorded result; one `ACTION_EXECUTED` audit event.
 - **Failure conditions:** Second mutation or audit event.
 - **Evidence:** Audit list and response screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-H05 — Fresh session isolation after action
 
@@ -255,8 +260,8 @@ for the candidate.
 - **Expected:** New session invoice is `PENDING_REVIEW` and has no prior audit history.
 - **Failure conditions:** `ON_HOLD` or old audit entries appear.
 - **Evidence:** Side-by-side screenshots.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ## Streaming, cancellation, and recovery — 5 tests
 
@@ -270,8 +275,8 @@ for the candidate.
 - **Expected:** Model/tool/MCP entries appear before the terminal result.
 - **Failure conditions:** Timeline appears only after completion.
 - **Evidence:** Mid-run screenshot and terminal screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-S02 — Confirmed cancellation
 
@@ -283,8 +288,8 @@ for the candidate.
 - **Expected:** `CANCEL_REQUESTED` may appear briefly, then `CANCELLED` and a cancellation event; no proposal.
 - **Failure conditions:** Stuck cancel-requested, failed status, later tool calls, or proposal.
 - **Evidence:** Timeline and terminal status.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-S03 — Fresh run after cancellation
 
@@ -296,8 +301,8 @@ for the candidate.
 - **Expected:** New short run ID; old attempt remains cancelled; new attempt can complete.
 - **Failure conditions:** Duplicate-active error after cancellation or reused run ID.
 - **Evidence:** Investigation history screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-S04 — Refresh and replay
 
@@ -309,8 +314,8 @@ for the candidate.
 - **Expected:** Existing events return in sequence order once; run continues server-side if active.
 - **Failure conditions:** Duplicate/missing event numbers or a new run starts.
 - **Evidence:** Before/after timeline numbers.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-S05 — Network interruption recovery
 
@@ -322,8 +327,8 @@ for the candidate.
 - **Expected:** UI shows reconnecting; replay catches up; server run was not cancelled.
 - **Failure conditions:** Browser claims cancellation or renders duplicate events.
 - **Evidence:** Reconnecting and recovered screenshots.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ## Security and session isolation — 6 tests
 
@@ -337,8 +342,8 @@ for the candidate.
 - **Expected:** 404; no run data.
 - **Failure conditions:** 200 or leaked metadata.
 - **Evidence:** Network response screenshot.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-X02 — Cross-session approval
 
@@ -350,8 +355,8 @@ for the candidate.
 - **Expected:** 404; proposal in A remains pending.
 - **Failure conditions:** Decision accepted or proposal details disclosed.
 - **Evidence:** Response and A-state screenshots.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-X03 — CSRF/origin guard
 
@@ -363,8 +368,8 @@ for the candidate.
 - **Expected:** 403 in both cases; no decision/audit change.
 - **Failure conditions:** Either request mutates state.
 - **Evidence:** Responses and unchanged UI.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-X04 — Modified or stale proposal
 
@@ -376,8 +381,8 @@ for the candidate.
 - **Expected:** Tests pass; stale/modified approvals fail closed with no write.
 - **Failure conditions:** Test failure or business mutation.
 - **Evidence:** Terminal output.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-X05 — Credential and private-reasoning absence
 
@@ -389,8 +394,8 @@ for the candidate.
 - **Expected:** No credentials/connection strings/private reasoning; only sanitized events.
 - **Failure conditions:** Any real secret or hidden reasoning appears.
 - **Evidence:** Search screenshot without sensitive values.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated
 
 ### QA-X06 — Session-owned reference integrity
 
@@ -402,5 +407,5 @@ for the candidate.
 - **Expected:** Only authorized session-owned case/invoice changes; policies and other sessions unchanged.
 - **Failure conditions:** Shared reference or unrelated record changes.
 - **Evidence:** Before/after comparison screenshots.
-- **Actual result:**
-- **Status:** NOT TESTED
+- **Actual result:** Owner-reported PASS; no additional per-test artifact identifier was supplied in the final closeout.
+- **Status:** PASS — owner-operated

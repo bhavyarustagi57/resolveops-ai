@@ -329,8 +329,9 @@ correct response. Live traces and owner QA are reported separately. See
 
 Organizational authentication/RBAC, production integrations, broader financial rules, durable
 workers, backups/recovery, monitoring/spend controls, security review, privacy/compliance work and a
-much larger representative evaluation. Two Phase 6 production checks and session revocation also
-remain open. See `docs/34_SECURITY_AND_LIMITATIONS.md`.
+much larger representative evaluation remain future work. The disclosed synthetic Browser B
+session was not explicitly revoked and its natural expiry was not independently verified. See
+`docs/34_SECURITY_AND_LIMITATIONS.md`.
 
 ## Reusable explanation formats
 
@@ -370,10 +371,11 @@ but it is a synthetic demonstration with two incomplete production QA boundaries
 7. Show persisted numbered events and SSE replay. Clarify lifecycle streaming versus token streaming.
 8. Explain proposal binding, human decision, separate execution, row locks, idempotency and atomic
    audit.
-9. Close with evidence: 237/237 prior full regression, 52/52 focused evaluation selection, 8/8 valid
-   plus 8/8 safely rejected mock-provider cases, and 28 fully passed plus two partial Phase 6 tests.
-10. State limitations: free hosting, one worker, Gemini variability, synthetic data, two incomplete
-    production checks and the unrevoked Browser B session.
+9. Close with evidence: 253/253 final regression, 8/8 valid plus 8/8 safely rejected mock-provider
+   cases, eight accepted live scenarios, and 30/30 owner acceptance in Phases 3, 6 and 8. Keep these
+   populations separate rather than presenting a combined accuracy rate.
+10. State limitations: free hosting, one worker, Gemini variability, synthetic data and the
+    unrevoked Browser B session whose natural expiry was not independently verified.
 
 ## RO-07 example walkthrough
 

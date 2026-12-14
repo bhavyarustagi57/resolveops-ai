@@ -29,7 +29,7 @@ The owner:
   deployments at explicit checkpoints;
 - entered and managed production secrets outside chat and Git;
 - made production configuration and security-containment decisions;
-- personally executed the Phase 3 and Phase 6 manual acceptance checks and reported their outcomes;
+- personally executed the Phase 3, Phase 6 and Phase 8 manual acceptance checks and reported their outcomes;
 - approved or rejected proposed corrective scopes before implementation;
 - reviewed implementation, diagnostic, deployment and evaluation reports; and
 - retained responsibility for the candidate-owned demonstration video and final submission.
@@ -43,7 +43,8 @@ AI-assisted. Manual acceptance testing is also not substituted by automated agen
 - Mock-provider evaluation proves deterministic contracts, not live Gemini accuracy.
 - Live/provider and production claims use retained traces or owner observations; unavailable metrics
   are not estimated.
-- Phase 6 remains 28 fully passed and two partial tests.
+- Phase 3, Phase 6 and Phase 8 each have 30/30 owner-operated acceptance. The final Origin and
+  hourly-quota checks were completed in Phase 8 and remain distinct from automated evidence.
 - The disclosed Browser B session remains unrevoked.
 
 ## Applicant responsibility

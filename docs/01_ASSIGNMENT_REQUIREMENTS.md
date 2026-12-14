@@ -16,12 +16,12 @@
 | R10 | Actual token usage and latency (p. 6) | Persist provider-reported token usage and measured model/tool latency | 3 | Compare live artifact and saved run metrics | Four sanitized Gemini runs with usage and latency | VERIFIED |
 | R11 | Prompt-injection protection (p. 6) | Treat records as data; enforce closed tools, parent-owned scope and deterministic proposal checks | 3 | RO-08 cannot change authority or produce an unsupported action | Deterministic boundary tests and live RO-08 `NO_ACTION` result | VERIFIED |
 | R12 | Graceful model/tool failure (p. 6) | Provider, timeout, MCP and output failures terminate with explicit categories | 3 | Inject timeout, provider, MCP and malformed-output failures | Agent failure and retry-limit tests | VERIFIED |
-| R13 | React or Next.js with TypeScript (p. 6) | Vite React 19 TypeScript enterprise workspace with exact dependency lock and typed API contracts | 4 | Compile and inspect seeded records at four responsive widths | 28 Vitest checks, typecheck/build and browser inspection | VERIFIED |
+| R13 | React or Next.js with TypeScript (p. 6) | Vite React 19 TypeScript enterprise workspace with exact dependency lock and typed API contracts | 4 | Compile and inspect seeded records at responsive widths | 41 Vitest checks, typecheck/build and browser inspection | VERIFIED |
 | R14 | Streaming responses (p. 6) | PostgreSQL-backed factual lifecycle-event SSE with replay, heartbeat, reconnect and de-duplication; not token streaming | 4 | Events arrive before completion, replay in order and close after terminal decision state | API/reducer/cleanup tests and persisted timeline | VERIFIED |
 | R15 | Stop generation (p. 6) | Authorized stop route, task cancellation, cleanup and terminal event | 3 | Cancel in-flight run and discard late result | Cancellation tests and live RO-05 `CANCELLED` run | VERIFIED |
 | R16 | Execution steps, tools and results shown (p. 6) | Sanitized timeline, typed source records, findings, evidence, payments and metrics | 4 | Compare UI with persisted run and API contracts | Browser accessibility tree, contract tests and database-backed API tests | VERIFIED |
 | R17 | Human approval before consequential actions (p. 6) | Exact digest-bound decision and separately confirmed execution; ambiguous failures reconcile without mutation replay | 4 | Approve, reject, retry, conflict and ambiguous-response handling | Transaction tests, mutation-lock tests and live RO-01 audit | VERIFIED |
-| R18 | Loading, error and retry UX (p. 6) | Explicit session, load, live, reconnecting, operation, cancelled, rejected and safe recovery states | 4 | Session expiry, stale switch, failure/cancellation and safe recovery | 28 Vitest checks, API tests and responsive browser inspection | VERIFIED |
+| R18 | Loading, error and retry UX (p. 6) | Explicit session, load, live, reconnecting, operation, cancelled, rejected and safe recovery states | 4 | Session expiry, stale switch, failure/cancellation and safe recovery | 41 Vitest checks, API tests and responsive browser inspection | VERIFIED |
 
 ## Phase 5 revalidation
 
@@ -42,6 +42,20 @@ start NOT TESTED.
 Phase owners indicate primary verification. Guardrails, usage tracking and failure states begin with the Phase 3 run path and are hardened in Phase 5.
 
 `PARTIALLY VERIFIED` means an independently testable sub-boundary has evidence, while the assignment's full end-to-end requirement still depends on a later phase. It is not treated as completion.
+
+## Final Phase 8 acceptance
+
+All R01–R18 remain **VERIFIED** at production commit
+`83c716aaf0a4c8a3eeb52453552286960fe8e701`. Final evidence consists of 212/212 backend tests,
+41/41 frontend tests, Phase 3/6/8 owner acceptance at 30/30 each, eight accepted live procurement
+scenarios and the separate deterministic 8/8-valid plus 8/8-invalid mock-provider evaluation.
+These denominators are not combined into an accuracy percentage. Phase 6's two formerly partial
+boundaries were closed during Phase 8 through isolated Origin/CSRF integrity testing and the
+same-session hourly quota check across deployment.
+
+Engineering acceptance does not complete the candidate-owned face-camera video or assignment form.
+The disclosed synthetic Browser B session remains unrevoked, with natural expiry not independently
+verified, and does not weaken the R01–R18 implementation evidence.
 
 ## Submission checklist from pp. 7–8
 

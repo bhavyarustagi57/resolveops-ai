@@ -8,7 +8,8 @@ Start with these documents rather than reading every phase artifact in order.
 2. [System architecture](03_SYSTEM_ARCHITECTURE.md) — deployed components and workflows.
 3. [Evaluation framework](33_EVALUATION_FRAMEWORK.md) — dataset, metrics and traceability.
 4. [Security and limitations](34_SECURITY_AND_LIMITATIONS.md) — safeguards and residual risk.
-5. [Assignment requirements](01_ASSIGNMENT_REQUIREMENTS.md) — R01–R18 mapping.
+5. [Phase 8 engineering audit](PHASE_08_ENGINEERING_AUDIT.md) — final regression, compliance and submission readiness.
+6. [Assignment requirements](01_ASSIGNMENT_REQUIREMENTS.md) — R01–R18 mapping.
 
 ## Developer path
 
@@ -32,8 +33,9 @@ Start with these documents rather than reading every phase artifact in order.
 
 ## Evidence and disclosure
 
-- [Phase 6 report](PHASE_06_REPORT.md) — 28 fully passed, two partial.
+- [Phase 6 report](PHASE_06_REPORT.md) — final 30/30 addendum with the original partial checkpoint retained.
 - [Prompt 10 report](PHASE_07_PROMPT_10_REPORT.md)
+- [Phase 8 owner checklist](qa/PHASE_08_MANUAL_QA.md) — 30/30 owner-operated acceptance with evidence qualifications.
 - [AI assistance disclosure](35_AI_ASSISTANCE_DISCLOSURE.md)
 - [Development journal](DEVELOPMENT_JOURNAL.md)
 - [Interview preparation](36_INTERVIEW_PREPARATION.md)

@@ -371,3 +371,123 @@
   The Browser B session remains unrevoked and the unsuccessful Test 28 helper remains uncommitted.
 - No production source/configuration/database change, Gemini call, owner manual test, Docker rebuild,
   deployment, commit, push, AgentScope action or Prompt 12 work occurred.
+
+## 14 December 2026 — Phase 8, Prompt 12 engineering audit
+
+- Reconciled the published `main` branch, deployed commit, all phase reports, requirements,
+  evaluation evidence, security register, README and journal. Local and remote HEAD matched
+  `5a11bcb922f664cd328ca0eda06491782c944ce8`; the deployed-to-HEAD delta contains only the
+  published 27 documentation/evaluation files.
+- AI-assisted final-regression correction. The first complete backend run passed 200 tests and
+  failed seven MCP tests because the restored ignored `.env` still selected legacy
+  `resolveops_mcp`, while migration head had moved grants/RLS to `resolveops_mcp_runtime`. Running
+  against the hardened role reduced this to two stale assertions: PostgreSQL denied writes with
+  read-only SQLSTATE `25006`, but the tests accepted only permission-denied `42501`.
+- Corrected only local onboarding/test scope: `.env.example` and the local guide now select the
+  independent runtime role; integration setup routes both application and MCP access to
+  `resolveops_test`; write-denial tests accept only `25006` or `42501`. Focused tests passed 2/2 and
+  the final backend suite passed 207/207. No production application source, migration, dependency,
+  Docker or deployed configuration changed.
+- Frontend verification passed 40/40 plus TypeScript, ESLint, Prettier and the production build.
+  Ruff lint/format covered 85 tracked Python files. npm reported zero vulnerabilities; the Python
+  registry audit found none and retained the disclosed local-orjson exclusion.
+- The offline evaluator reproduced the published eight-positive/eight-negative baseline exactly
+  except for `generatedAt`, with zero network/provider calls. JSON parsing, Markdown relative links,
+  Git whitespace and credential scans passed.
+- Fresh anonymous production checks returned HTTP 200 for root, health and readiness with expected
+  security headers and title. Read-only Render metadata confirmed the hardened exact commit, Free
+  Singapore plan, auto-deploy off, original service suspended and PostgreSQL available. No session,
+  investigation, production mutation, restart or deployment occurred.
+- Natural expiry of the disclosed Browser B session could not be established: the code has a
+  24-hour default, but no trustworthy creation/expiry timestamp or database/API proof was available.
+  It remains unrevoked, must not be reused and is not claimed expired.
+- Added the final engineering audit and exactly 30 owner-only tests, all NOT RUN. The efficient plan
+  uses ten starts in one owner session for eight scenarios plus two cancellations, one separate
+  in-memory Test 28 run and no automatic retries. Phase 6 Tests 28/30, the video and final submission
+  remain incomplete. No commit, push, Gemini call, AgentScope action or owner manual test occurred.
+
+## 14 December 2026 — F14 evidence presentation correction
+
+- Production manual review found that validated finding counts were present while expanded RO-01
+  and RO-02 references displayed only “Evidence.” Typed MCP references were correctly validated and
+  persisted as snake-case JSON, but the public finding schema used untyped dictionaries, so nested
+  API aliases were not applied. The frontend expected camel-case keys and fell back to the generic
+  label while omitting field paths and record identifiers.
+- Added a typed, extra-forbidding API evidence-reference response. Historical snake-case JSON now
+  validates without a data migration and serializes as `recordType`, `recordId`, `fieldPath`,
+  `caseEvidenceVersion` and nullable `policyVersion`. Missing required identifiers fail closed.
+  Frontend references now have an explicit TypeScript contract and display readable record/field
+  labels with shortened synthetic identifiers.
+- Corrected the timeline’s intrinsic sizing with shrink-safe tracks and full-width detail content.
+  Below 480 CSS pixels, semantic definition-list labels and values stack; long technical identifiers
+  remain wrap-safe. Existing table scrolling, focus, navigation and reduced-motion rules were not
+  changed.
+- AI-assisted test correction. A first CSS regression attempted to import raw styles through Vitest,
+  but that test environment returned an empty CSS module. Replaced it with a deterministic,
+  read-only stylesheet contract test rather than weakening the assertion. The sandbox also could
+  not reach the healthy local database port, so database tests ran through the approved local test
+  boundary without changing container state or touching AgentScope.
+- Focused API, component, responsive and approval/execution checks passed. Complete verification
+  passed 212 backend tests and 41 frontend tests, Ruff lint/format, TypeScript, ESLint, Prettier and
+  the 33-module production build. The offline evaluator matched the published 8-valid/8-negative
+  baseline except for `generatedAt`, with zero network or provider calls.
+- No evidence validator, persisted JSON, schema migration, authorization/RLS rule, proposal digest,
+  agent/provider configuration or production state changed. No live investigation, Gemini call,
+  commit, push, deployment or AgentScope action occurred.
+
+## 14 December 2026 — F15 timeline width correction
+
+- Production review at 390 × 844 CSS pixels showed that the F14 shrink-safe timeline rule still
+  collapsed event content. The marker is absolutely positioned and therefore does not participate
+  in grid placement; the sole in-flow `.timeline-content` child was auto-placed into the explicit
+  zero-width first track while the flexible second track remained unused.
+- Replaced the two-track declaration with one `minmax(0, 1fr)` track. No overflow or text-breaking
+  workaround was added. The semantic `details`/`dl`/`dt`/`dd` structure, keyboard-focus rules,
+  independent table scrolling and reduced-motion rules were unchanged.
+- A temporary local Chrome DevTools harness rendered the real Timeline component and stylesheet,
+  then was removed. At 390 CSS pixels, content width changed from 0 to 295.219 pixels and
+  `run.queued` from a 5.813-pixel character column to a readable 58.063-pixel value. Document
+  `scrollWidth` equalled `clientWidth` at 390, 768 and 1440 pixels. Technical rows used one column
+  at 390 and two columns at 768/1440; reduced-motion computed to 0.01 ms.
+- The focused stylesheet contract first failed against the zero-width track, then passed after the
+  correction. Complete verification passed 212 backend tests and 41 frontend tests, Ruff
+  lint/format, TypeScript, ESLint, Prettier and the 33-module production build. The deterministic
+  offline evaluator matched the published result except for `generatedAt`, with zero provider
+  calls.
+- No Gemini call, live investigation, database change, migration, deployment, commit, push or
+  AgentScope action occurred. Existing F14 and Phase 8 work was preserved.
+
+## 14 December 2026 — Final Phase 8 engineering closeout
+
+- Owner confirmed production deployment `dep-dcfuiorncjis73erp9dg` on exact commit
+  `83c716aaf0a4c8a3eeb52453552286960fe8e701`, live from 6:35:41 PM IST. The original Render service
+  remains suspended.
+- Final owner acceptance is Phase 3 30/30, Phase 6 30/30 and Phase 8 30/30. Phase 6 Tests 28 and 30
+  were closed through Phase 8: the isolated in-memory helper verified HTTP 403 `CSRF_REQUIRED` and
+  HTTP 403 `ORIGIN_REJECTED` without changing proposal/digest/invoice/case/audit state, and the
+  morning session verified the hourly rejection persisted across deployment.
+- Phase 8 recorded 12 accepted investigation starts across isolated sessions, including RO-06
+  active-cancellation attempt 4 (`9CCD5EAD`) at 6:39 PM IST. Denied quota requests are not counted
+  as starts. After refresh the cancelled run retained one model call, two reported MCP requests,
+  968 reported provider tokens, 1.3 seconds model latency, zero retries and ten events. Only one MCP
+  completion was visibly confirmed, and the supplied UI did not explicitly label usage as partial.
+- F14 production review displayed 11 evidence references across RO-01, RO-02, RO-04 and RO-05 with
+  record types, field descriptions and shortened IDs; full UUID-level resolution relies on
+  regression evidence. F15 production mobile review confirmed readable timeline content after local
+  Chrome checks at 1440, 768 and 390 CSS pixels. Prior keyboard, dialog, focus, reduced-motion,
+  navigation and touch-target checks are targeted evidence, not accessibility certification.
+- RO-03 expiry remained consistent across workspace, history, Decision Center and queue while the
+  INR 1,000 discrepancy remained intact. Foreign case/investigation access returned HTTP 404;
+  unauthenticated mutation returned HTTP 401 `AUTHENTICATION_REQUIRED`; financial/history/action
+  records survived redeployment.
+- Final automated regression remains separately 212/212 backend and 41/41 frontend (253/253).
+  Eight live procurement scenarios were accepted. The deterministic offline evaluator separately
+  passed 8/8 valid and safely rejected 8/8 invalid mock-provider cases. These populations are not
+  combined into an accuracy statistic.
+- The disclosed Browser B session remains unrevoked and its natural expiry was not independently
+  verified. Its cookie is not reproduced and must not be reused. Free-tier cold starts, provider
+  variability, synthetic-only data and the database expiration lifecycle remain documented.
+- Reconciled the final audit, requirements, README, evaluation/security/reliability documents and
+  all three owner QA checklists. `scripts/manual_test_28.py` remains untracked and excluded. No live
+  investigation, Gemini call, production mutation, new deployment, commit, push or AgentScope
+  action occurred during documentation closeout.

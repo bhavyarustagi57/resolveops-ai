@@ -20,7 +20,8 @@ stable across ordinary restarts or existing cookies become invalid.
 
 Owner restart check: after saving a harmless production setting, observe one redeploy, confirm
 `/ready`, confirm a previous synthetic business record still exists in the same browser session,
-and confirm no approved action executed itself. This is manual QA and starts as NOT TESTED.
+and confirm no approved action executed itself. Phase 8 owner testing passed this recovery and
+persistence check and separately verified the PostgreSQL-backed hourly quota survived deployment.
 
 ## Redeployment and rollback
 

@@ -51,6 +51,7 @@ summaries using identical fixtures, financial validators and live owner-authoriz
 
 Limits return structured HTTP 429 errors where applicable. Their counts and locks are stored in
 PostgreSQL rather than process memory, so the design persists admission state across application
-restart. The owner has not yet completed the production eleventh-start and across-deployment quota
-check, so production persistence remains NOT EVALUATED. These are demonstration defaults, not a
-guaranteed model-spend ceiling.
+restart. Phase 8 owner testing verified the production hourly rejection and its persistence across
+deployment using the same morning session. Denied requests were not counted as accepted starts and
+did not create investigation work. These are demonstration defaults, not a guaranteed provider
+billing ceiling.

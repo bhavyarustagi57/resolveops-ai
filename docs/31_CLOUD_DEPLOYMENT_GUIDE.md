@@ -2,7 +2,9 @@
 
 Status: hardened replacement service live at
 `https://resolveops-ai-hardened-f9572ae.onrender.com`; original service suspended. The deployed
-commit is `9e8b38574e5801f821a6f94af1e6d2e6bf389f6c`, and auto-deploy remains disabled.
+commit is `83c716aaf0a4c8a3eeb52453552286960fe8e701` via deployment
+`dep-dcfuiorncjis73erp9dg`, live since 14 December 2026 at 6:35:41 PM IST. Auto-deploy remains
+disabled.
 
 ## Architecture and current cost choice
 

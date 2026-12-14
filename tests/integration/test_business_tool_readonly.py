@@ -21,7 +21,7 @@ from app.tools.database import (
 from app.tools.registry import execute_tool
 from app.tools.schemas import ToolStatus
 from sqlalchemy import select, text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.integration
@@ -71,15 +71,16 @@ def test_readonly_factory_cannot_mutate_business_records(db_session: Session) ->
     )
 
     with (
+        pytest.raises(DBAPIError) as caught,
         factory() as readonly_session,
         readonly_session.begin(),
-        pytest.raises(ProgrammingError, match="permission denied"),
     ):
         readonly_session.execute(
             text("SELECT set_config('app.demo_session_id', :session_id, true)"),
             {"session_id": str(context.session_id)},
         )
         readonly_session.execute(text("UPDATE invoices SET status = 'PAID'"))
+    assert getattr(caught.value.orig, "sqlstate", None) in {"25006", "42501"}
     factory.kw["bind"].dispose()
 
 

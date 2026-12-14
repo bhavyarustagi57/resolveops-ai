@@ -56,9 +56,11 @@ supplier.
 | Secrets         | Server environment only; ignored `.env`; no raw provider bodies/prompts in logs |
 | Production docs | OpenAPI UI disabled in production                                               |
 
-Missing-CSRF rejection was verified twice in production. The strict Test 28 path—an authenticated
-invalid-Origin decision against an owned pending proposal followed by proposal, digest, invoice and
-audit integrity checks—remains unverified manually. Automated evidence does not replace it.
+Missing-CSRF rejection was verified twice in production. Phase 8 then completed the strict Test 28
+path with a fresh isolated in-memory helper: an authenticated invalid-Origin decision against an
+owned pending proposal returned HTTP 403 `ORIGIN_REJECTED`, and proposal, digest, invoice, case and
+audit state remained unchanged. This owner evidence complements rather than replaces automated
+controls.
 
 ## Resource and reliability limits
 
@@ -76,10 +78,10 @@ audit integrity checks—remains unverified manually. Automated evidence does no
 | Structured-output repairs             |                        1 |
 | SSE connection lifetime               |              180 seconds |
 
-Counts are PostgreSQL-backed and designed to persist across application restart. The owner has not
-completed the production eleventh-start rejection or confirmed its persistence across a deployment;
-that part of Test 30 remains NOT EVALUATED. Application limits are not guaranteed provider billing
-caps.
+Counts are PostgreSQL-backed and designed to persist across application restart. Phase 8 owner
+testing verified the production hourly rejection and its persistence across deployment using the
+same morning session. Denied requests did not create accepted investigation starts. Application
+limits are not guaranteed provider billing caps.
 
 Cancellation is cooperative around model/tool boundaries. Provider work already accepted may still
 consume quota. Completed known usage is retained; usage from an interrupted call can remain partial
@@ -96,16 +98,15 @@ or unavailable. Model latency is not the complete end-to-end duration.
 - The production application depends on the current Render service/database and is not guaranteed
   to remain available beyond their free-resource lifecycle.
 
-## Incomplete Phase 6 verification
+## Final manual security verification
 
-Phase 6 has 28 fully passed owner-operated tests and two partial tests:
+Phase 6 is 30/30 after its two partial boundaries were closed through Phase 8 owner testing. Test 28
+verified missing-CSRF and authenticated invalid-Origin rejection without changing owned state. Test
+30 verified the same-session hourly rejection and persistence across deployment. Phase 8 is also
+30/30 with the evidence qualifications in `qa/PHASE_08_MANUAL_QA.md`.
 
-1. Test 28: missing-CSRF passed; authenticated invalid-Origin and subsequent pending-proposal
-   integrity remain unverified.
-2. Test 30: recovery, persistence and financial consistency passed; hourly quota rejection and
-   quota persistence across deployment remain unverified.
-
-Phase 6 must not be described as 30/30 passed or formally accepted.
+These results do not prove that all possible production security risks have been eliminated or
+constitute a comprehensive penetration test or accessibility certification.
 
 ## Browser B session incident
 
@@ -120,9 +121,8 @@ script does not invalidate the server-side session. The cookie must not be reuse
 
 ## Future improvements, not implemented claims
 
-- Complete the two outstanding owner-operated production checks using a safe method.
-- Add direct automated regression for invalid-Origin proposal integrity and per-session hourly quota
-  persistence across process restart.
+- Add direct automated regression for the exact production invalid-Origin proposal-integrity flow
+  and per-session hourly quota persistence across process restart; current closure is owner-operated.
 - Add authenticated organizational identity and role-based access before multi-user use.
 - Move active investigations to a durable queue before horizontal scaling.
 - Use paid database backup/retention and formal recovery testing before persistent real workloads.

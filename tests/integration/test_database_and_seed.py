@@ -13,7 +13,7 @@ from app.models import (
 )
 from app.seed import create_demo_session, seed_reference_data
 from sqlalchemy import create_engine, func, select, text
-from sqlalchemy.exc import IntegrityError, ProgrammingError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.integration
@@ -134,14 +134,12 @@ def test_readonly_role_cannot_write_procurement_records(db_session: Session) -> 
     assert readonly_url is not None
     readonly_engine = create_engine(readonly_url.rsplit("/", 1)[0] + "/resolveops_test")
 
-    with (
-        pytest.raises(ProgrammingError, match="permission denied"),
-        readonly_engine.begin() as connection,
-    ):
+    with pytest.raises(DBAPIError) as caught, readonly_engine.begin() as connection:
         connection.execute(
             text("SELECT set_config('app.demo_session_id', :session_id, true)"),
             {"session_id": str(demo_session.id)},
         )
         connection.execute(text("UPDATE invoices SET status = 'PAID'"))
+    assert getattr(caught.value.orig, "sqlstate", None) in {"25006", "42501"}
 
     readonly_engine.dispose()
