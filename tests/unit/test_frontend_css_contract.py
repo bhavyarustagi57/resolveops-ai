@@ -3,8 +3,9 @@ from pathlib import Path
 STYLES = (Path(__file__).parents[2] / "frontend" / "src" / "styles.css").read_text(encoding="utf-8")
 
 
-def test_timeline_tracks_are_shrink_safe_at_1440_and_768_css_pixels() -> None:
-    assert "grid-template-columns: 0 minmax(0, 1fr);" in STYLES
+def test_timeline_content_uses_the_full_shrink_safe_track() -> None:
+    assert "grid-template-columns: minmax(0, 1fr);" in STYLES
+    assert "grid-template-columns: 0 minmax(0, 1fr);" not in STYLES
     assert ".timeline-content,\n.technical-details {" in STYLES
     assert "@media (max-width: 960px)" in STYLES
 
