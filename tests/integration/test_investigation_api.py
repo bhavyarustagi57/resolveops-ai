@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from app.main import app
-from app.models import ActionProposal, AgentRun, InvestigationCase, RunEvent
+from app.models import ActionProposal, AgentRun, Finding, InvestigationCase, RunEvent
 from app.services.actions import proposal_digest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -167,6 +167,68 @@ def test_history_detail_and_replayed_events_are_session_scoped(
     foreign = TestClient(app)
     foreign.post("/api/v1/sessions")
     assert foreign.get(f"/api/v1/investigations/{run.id}").status_code == 404
+    foreign.close()
+
+
+def test_historical_evidence_references_use_the_public_camel_case_contract(
+    client: TestClient, db_session: Session
+) -> None:
+    run, _proposal = _pending_proposal(db_session, client)
+    record_id = uuid4()
+    finding = Finding(
+        session_id=run.session_id,
+        run_id=run.id,
+        category="QUANTITY_DISCREPANCY",
+        severity="HIGH",
+        summary="Received quantity is lower than invoiced quantity.",
+        evidence_refs=[
+            {
+                "record_type": "invoice_item",
+                "record_id": str(record_id),
+                "field_path": "quantities_and_price",
+                "case_evidence_version": 1,
+            }
+        ],
+    )
+    empty_finding = Finding(
+        session_id=run.session_id,
+        run_id=run.id,
+        category="HISTORICAL_EMPTY_REFERENCE_FIXTURE",
+        severity="LOW",
+        summary="Historical compatibility fixture with no references.",
+        evidence_refs=[],
+    )
+    db_session.add_all([finding, empty_finding])
+    db_session.commit()
+
+    history_response = client.get(f"/api/v1/cases/{run.case_id}/investigations")
+    direct_response = client.get(f"/api/v1/investigations/{run.id}/findings")
+
+    assert history_response.status_code == 200
+    assert direct_response.status_code == 200
+    history_run = next(
+        item for item in history_response.json()["data"] if item["id"] == str(run.id)
+    )
+    history_findings = {item["id"]: item for item in history_run["findings"]}
+    direct_findings = {item["id"]: item for item in direct_response.json()}
+    assert history_findings == direct_findings
+
+    reference = direct_findings[str(finding.id)]["evidenceRefs"][0]
+    assert reference == {
+        "recordType": "invoice_item",
+        "recordId": str(record_id),
+        "fieldPath": "quantities_and_price",
+        "caseEvidenceVersion": 1,
+        "policyVersion": None,
+    }
+    assert not set(reference).intersection(
+        {"record_type", "record_id", "field_path", "case_evidence_version", "policy_version"}
+    )
+    assert direct_findings[str(empty_finding.id)]["evidenceRefs"] == []
+
+    foreign = TestClient(app)
+    foreign.post("/api/v1/sessions")
+    assert foreign.get(f"/api/v1/investigations/{run.id}/findings").status_code == 404
     foreign.close()
 
 

@@ -108,19 +108,13 @@ export function Results({
                     <ul>
                       {finding.evidenceRefs.map((reference, index) => (
                         <li key={`${finding.id}-${index}`}>
-                          <span>
-                            {formatStatus(
-                              String(reference.recordType ?? "evidence"),
-                            )}
+                          <span>{formatStatus(reference.recordType)}</span>
+                          <span title={reference.fieldPath}>
+                            {formatStatus(reference.fieldPath)}
                           </span>
-                          {typeof reference.fieldPath === "string" && (
-                            <span>{reference.fieldPath}</span>
-                          )}
-                          {typeof reference.recordId === "string" && (
-                            <code title={reference.recordId}>
-                              Ref {shortReference(reference.recordId)}
-                            </code>
-                          )}
+                          <code title={reference.recordId}>
+                            Ref {shortReference(reference.recordId)}
+                          </code>
                         </li>
                       ))}
                     </ul>

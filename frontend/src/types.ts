@@ -38,13 +38,32 @@ export interface RunEvent {
   occurredAt: string;
 }
 
+export type EvidenceRecordType =
+  | "invoice"
+  | "invoice_item"
+  | "purchase_order"
+  | "purchase_order_item"
+  | "goods_receipt"
+  | "receipt_item"
+  | "payment"
+  | "supplier"
+  | "policy";
+
+export interface EvidenceReference {
+  recordType: EvidenceRecordType;
+  recordId: string;
+  fieldPath: string;
+  caseEvidenceVersion: number;
+  policyVersion: number | null;
+}
+
 export interface Finding {
   id: string;
   category: string;
   severity: string;
   summary: string;
   amount: string | null;
-  evidenceRefs: Array<Record<string, unknown>>;
+  evidenceRefs: EvidenceReference[];
 }
 
 export interface Proposal {

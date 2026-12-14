@@ -53,5 +53,10 @@ describe("Timeline", () => {
     expect(screen.getByText("Reconciliation completed")).toBeInTheDocument();
     expect(screen.getByText("Event 8")).toBeInTheDocument();
     expect(screen.getByText(/mcp.call.completed/)).toBeInTheDocument();
+    const disclosure = screen.getByText("Technical details").closest("details");
+    expect(disclosure).toBeInTheDocument();
+    expect(disclosure?.querySelector("dl")).toBeInTheDocument();
+    expect(disclosure?.querySelectorAll("dt")).toHaveLength(2);
+    expect(disclosure?.querySelectorAll("dd")).toHaveLength(2);
   });
 });

@@ -992,7 +992,7 @@ tbody th {
   position: relative;
   padding: 0 0 0.95rem 0.6rem;
   display: grid;
-  grid-template-columns: 0 1fr;
+  grid-template-columns: 0 minmax(0, 1fr);
 }
 .timeline-marker {
   position: absolute;
@@ -1035,6 +1035,11 @@ tbody th {
   color: #526178;
   font-size: 0.68rem;
 }
+.timeline-content,
+.technical-details {
+  min-width: 0;
+  width: 100%;
+}
 .technical-details dl {
   margin: 0.4rem 0 0;
   padding: 0.45rem;
@@ -1053,6 +1058,11 @@ tbody th {
 .technical-details dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+.technical-details code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .connection.live {
   color: #166534;
@@ -1415,6 +1425,10 @@ tbody th {
   }
   .finding-amount {
     text-align: left;
+  }
+  .technical-details dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
   }
 }
 

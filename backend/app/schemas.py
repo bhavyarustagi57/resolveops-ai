@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.tools.schemas import EvidenceRecordType
+
 
 def to_camel(value: str) -> str:
     first, *rest = value.split("_")
@@ -160,13 +162,23 @@ class RunEventResponse(ApiModel):
     occurred_at: datetime
 
 
+class EvidenceReferenceResponse(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_type: EvidenceRecordType
+    record_id: UUID
+    field_path: str = Field(min_length=1, max_length=120)
+    case_evidence_version: int = Field(ge=1)
+    policy_version: int | None = Field(default=None, ge=1)
+
+
 class FindingResponse(ApiModel):
     id: UUID
     category: str
     severity: str
     summary: str
     amount: Decimal | None
-    evidence_refs: list[dict[str, Any]]
+    evidence_refs: list[EvidenceReferenceResponse]
 
 
 class ProposalResponse(ApiModel):
